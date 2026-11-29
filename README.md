@@ -7,7 +7,7 @@ AUDAX is a personal, independent fork of [Audacity](https://github.com/audacity/
 ## Goals
 
 - Local-first audio editing without accounts, advertisements, promotional prompts, telemetry, automatic update checks or cloud-service dependencies.
-- Remove unnecessary Muse Hub and Audio.com integrations and remote crash-reporting uploads while preserving useful local diagnostics.
+- Remove all MuseHub integrations, links, promotions, launch hooks and bundled installers from the shipped application and distribution. Remove Audio.com integrations and remote crash-reporting uploads while preserving useful local diagnostics. Retain required third-party framework code and legal attribution.
 - Replace application branding with AUDAX and the supplied project logo.
 - Retain existing theme options; no custom dark-mode redesign is required.
 - Preserve recording, multitrack editing, playback, audio processing, effects, supported plugins, import/export, accessibility and project-file compatibility.
@@ -17,9 +17,11 @@ AUDAX is a personal, independent fork of [Audacity](https://github.com/audacity/
 
 | Platform | Architecture | Package |
 | --- | --- | --- |
-| macOS | Apple Silicon (ARM64) | DMG |
+| macOS | Apple Silicon (ARM64) and Intel (x86-64), subject to build compatibility | Universal DMG preferred |
 | Windows | x86-64 | EXE installer |
 | Linux | x86-64 | AppImage |
+
+Preserve Intel macOS support wherever the upstream universal build can be retained without disproportionate maintenance. Older Macs must still meet the supported macOS and dependency requirements.
 
 ## Future web edition
 
