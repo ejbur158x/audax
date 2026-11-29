@@ -203,6 +203,7 @@ endif(MUSE_COMPILE_USE_CCACHE)
 ###########################################
 set(QT_MIN_VERSION "6.2.4")
 include(SetupQt6)
+list(REMOVE_ITEM QT_LIBRARIES Qt::NetworkAuth)
 
 # This should be called after all options() are resolved
 include(SetupDependencies)
