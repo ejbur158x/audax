@@ -40,20 +40,20 @@ Investigate an installable PWA for desktop and mobile, using WebAssembly and Web
 The development branch is based on the official Audacity 4.0.2 tag at
 7472497768314bcd4c641ef6dc91e366d92b2fcc. The desktop shell uses Qt/QML and retains the upstream audio engine and project formats.
 
-The [desktop packaging workflow](.github/workflows/audax-desktop.yml) builds a Linux x64 AppImage, an unsigned Windows x64 EXE installer and an ad-hoc-signed universal macOS DMG. The workflow supports platform selection once it is available for manual dispatch. Inspect the workflow artifacts and smoke-test logs before treating a build as releasable. The plugin-registration self-test does not cover recording, editing, project compatibility or export.
+The [desktop packaging workflow](.github/workflows/audax-desktop.yml) builds an Apple Silicon (arm64) macOS DMG by default, plus an unsigned Windows x64 EXE installer and a Linux x64 AppImage on request. macOS builds are ad-hoc signed, not notarized. Pushing a `v*` tag builds every platform and publishes the packages as a GitHub pre-release. A manual run can also build a universal or Intel macOS DMG. The plugin-registration self-test does not cover recording, editing, project compatibility or export.
 
-The [first hosted build](https://github.com/ejbur158x/audax/actions/runs/46215784295) was blocked by GitHub's account billing or spending limit before any runner started.
+Hosted runs have so far been blocked by GitHub's account billing or spending limit before any runner started. macOS runners on a private repository use included minutes at ten times the Linux rate.
 
 ### Package on a native machine
 
-Check out `audax-development` and run `git submodule update --init --recursive`. Install CMake 3.25 or newer, Ninja and the Qt 6.10.1 components listed in the workflow. Set `CMAKE_PREFIX_PATH` to the Qt kit if CMake does not discover it.
+Check out `release-4.0.2` and run `git submodule update --init --recursive`. Install CMake 3.25 or newer, Ninja and the Qt 6.10.1 components listed in the workflow. Set `CMAKE_PREFIX_PATH` to the Qt kit if CMake does not discover it.
 
 | Platform | Host setup | Command from the repository root |
 | --- | --- | --- |
-| macOS | Xcode with the command-line tools selected and the Qt `clang_64` kit | `bash buildscripts/packaging/MacOS/package-audax.sh` |
+| macOS | Xcode with the command-line tools selected, `brew install cmake ninja` and the Qt `clang_64` kit | `bash buildscripts/packaging/MacOS/package-audax.sh` (add `1 universal` for a universal DMG) |
 | Windows | Visual Studio 2022 C++ tools, the Qt MSVC x64 kit and Inno Setup 6.3 or newer | From an x64 Native Tools prompt, run `powershell -File buildscripts/packaging/Windows/package-audax.ps1` |
 
-The scripts exercise the same packaging paths used by Actions and write the DMG or EXE to `build.artifacts/` on that machine. The macOS build checks the executable and bundled Mach-O dependencies for both architecture slices. Both builds run the plugin registration smoke test before packaging.
+The scripts exercise the same packaging paths used by Actions and write the DMG or EXE to `build.artifacts/` on that machine. The macOS build checks the executable and every bundled Mach-O library for the requested architecture slices and writes `AUDAX-<version>-macos-<arch>.dmg`. Both builds run the plugin registration smoke test before packaging.
 
 FFmpeg import and export support is compiled in. The packaging workflow does not ship FFmpeg shared libraries yet. AUDAX can use compatible installed `libavformat`, `libavcodec` and `libavutil` libraries detected by its upstream loader. A standalone FFmpeg executable is insufficient. WAV, AIFF, FLAC, MP3 and other formats handled by bundled codecs do not require FFmpeg.
 

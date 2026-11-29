@@ -1,61 +1,91 @@
 name: AUDAX desktop packages
 
+# Pushing a tag such as v4.0.2-audax.1 builds the selected packages and
+# publishes them as a GitHub pre-release. Pushes to release-4.0.2 that touch
+# this workflow or the macOS packager build only the Apple Silicon DMG, so
+# macOS runner minutes are not spent on every commit.
 on:
   workflow_dispatch:
     inputs:
       platform:
         description: Desktop target
         type: choice
-        options: [all, linux, macos, windows]
-        default: all
+        options: [macos, all, linux, windows]
+        default: macos
+      mac_arch:
+        description: macOS architecture
+        type: choice
+        options: [arm64, universal, x86_64]
+        default: arm64
   push:
-    branches: [audax-development]
-    paths: [.github/workflows/audax-desktop.yml]
+    branches: [release-4.0.2]
+    tags: ['v*']
+    paths:
+      - .github/workflows/audax-desktop.yml
+      - buildscripts/packaging/MacOS/package-audax.sh
 
 permissions:
   contents: read
 
 concurrency:
-  group: audax-desktop-${{ github.ref }}-${{ inputs.platform || 'all' }}
+  group: audax-desktop-${{ github.ref }}-${{ inputs.platform || 'push' }}
   cancel-in-progress: true
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          PLATFORM: ${{ inputs.platform }}
+          MAC_ARCH: ${{ inputs.mac_arch || 'arm64' }}
+        run: |
+          mac_runner=macos-26
+          [ "$MAC_ARCH" = x86_64 ] && mac_runner=macos-15-intel
+          macos="{\"platform\":\"macos\",\"runner\":\"$mac_runner\",\"qt_arch\":\"clang_64\",\"mac_arch\":\"$MAC_ARCH\",\"timeout\":240}"
+          linux='{"platform":"linux","runner":"ubuntu-22.04","qt_arch":"linux_gcc_64","mac_arch":"","timeout":180}'
+          windows='{"platform":"windows","runner":"windows-2022","qt_arch":"win64_msvc2022_64","mac_arch":"","timeout":180}'
+          if [ "$EVENT" = workflow_dispatch ]; then
+            selected="$PLATFORM"
+          elif [ "$REF_TYPE" = tag ]; then
+            selected=all
+          else
+            selected=macos
+          fi
+          case "$selected" in
+            all) include="$macos,$windows,$linux" ;;
+            macos) include="$macos" ;;
+            linux) include="$linux" ;;
+            windows) include="$windows" ;;
+          esac
+          echo "matrix={\"include\":[$include]}" | tee -a "$GITHUB_OUTPUT"
+
   desktop:
+    needs: plan
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - platform: linux
-            runner: ubuntu-22.04
-            qt_arch: linux_gcc_64
-            artifact: AUDAX-linux-x64.AppImage
-          - platform: macos
-            runner: macos-26
-            qt_arch: clang_64
-            artifact: AUDAX-macos-universal.dmg
-          - platform: windows
-            runner: windows-2022
-            qt_arch: win64_msvc2022_64
-            artifact: AUDAX-windows-x64.exe
-    name: Build ${{ matrix.artifact }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: Build ${{ matrix.platform }} ${{ matrix.mac_arch }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+    timeout-minutes: ${{ matrix.timeout }}
     steps:
       - name: Check out AUDAX and its pinned dependencies
-        if: github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == matrix.platform
-        id: checkout
         uses: actions/checkout@v6
         with:
           submodules: recursive
           persist-credentials: false
       - uses: jurplel/install-qt-action@v4
-        if: steps.checkout.outcome == 'success'
         with:
           version: '6.10.1'
           arch: ${{ matrix.qt_arch }}
           modules: qt5compat qtnetworkauth qtshadertools qtwebsockets qtgraphs qtquick3d
+          cache: true
       - name: Build, package and smoke-test Linux
-        if: steps.checkout.outcome == 'success' && matrix.platform == 'linux'
+        if: matrix.platform == 'linux'
         run: |
           bash buildscripts/ci/linux/setup.sh
           sudo apt-get install -y --no-install-recommends patchelf
@@ -66,15 +96,34 @@ jobs:
           cmake -P buildscripts/ci/linux/package.cmake
           export AU_QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORM=offscreen
           ./build.artifacts/AUDAX-linux-x64.AppImage --appimage-extract-and-run --plugin-registration-self-test
-      - name: Build and verify universal macOS DMG
-        if: steps.checkout.outcome == 'success' && matrix.platform == 'macos'
-        run: buildscripts/packaging/MacOS/package-audax.sh "${{ github.run_number }}"
+      - name: Install macOS build tools
+        if: matrix.platform == 'macos'
+        run: brew install ninja ccache
+      - name: Restore compiler cache
+        if: matrix.platform == 'macos'
+        id: ccache
+        uses: actions/cache/restore@v5
+        with:
+          path: .ccache
+          key: audax-ccache-${{ matrix.runner }}-${{ matrix.mac_arch }}-${{ github.run_id }}
+          restore-keys: audax-ccache-${{ matrix.runner }}-${{ matrix.mac_arch }}-
+      - name: Build, verify and package macOS
+        if: matrix.platform == 'macos'
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+        run: buildscripts/packaging/MacOS/package-audax.sh "${{ github.run_number }}" "${{ matrix.mac_arch }}"
+      - name: Save compiler cache
+        if: always() && matrix.platform == 'macos' && steps.ccache.outcome == 'success'
+        uses: actions/cache/save@v5
+        with:
+          path: .ccache
+          key: ${{ steps.ccache.outputs.cache-primary-key }}
       - uses: ilammy/msvc-dev-cmd@v1
-        if: steps.checkout.outcome == 'success' && matrix.platform == 'windows'
+        if: matrix.platform == 'windows'
         with:
           arch: x64
       - name: Build, smoke-test and package Windows
-        if: steps.checkout.outcome == 'success' && matrix.platform == 'windows'
+        if: matrix.platform == 'windows'
         shell: pwsh
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
@@ -84,10 +133,41 @@ jobs:
           }
           ./buildscripts/packaging/Windows/package-audax.ps1 -BuildNumber ${{ github.run_number }}
       - uses: actions/upload-artifact@v7
-        if: steps.checkout.outcome == 'success'
         with:
-          name: ${{ matrix.artifact }}
-          path: build.artifacts/${{ matrix.artifact }}
+          name: AUDAX-${{ matrix.platform }}${{ matrix.mac_arch && format('-{0}', matrix.mac_arch) || '' }}
+          path: |
+            build.artifacts/*.dmg
+            build.artifacts/*.exe
+            build.artifacts/*.AppImage
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 3
           compression-level: 0
+
+  release:
+    needs: desktop
+    if: github.ref_type == 'tag' && !cancelled() && needs.desktop.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -l dist
+          cat > notes.md <<'EOF'
+          Unsigned AUDAX test build. Packages that failed to build are missing from this release.
+
+          **macOS:** open the DMG and drag AUDAX to Applications. The app is ad-hoc signed, not notarized, so macOS blocks the first launch. Run this once in Terminal:
+
+              xattr -dr com.apple.quarantine /Applications/AUDAX.app
+
+          or open it, then choose **System Settings → Privacy & Security → Open Anyway**.
+          EOF
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" \
+            --title "AUDAX $TAG" --notes-file notes.md --prerelease --verify-tag
