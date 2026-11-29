@@ -297,12 +297,6 @@ QVariantMap AboutModel::contributionUrl() const
     return makeUrl(url);
 }
 
-QVariantMap AboutModel::privacyPolicyUrl() const
-{
-    QUrl url(QString::fromStdString(updateConfiguration()->privacyPolicyUrl()));
-    return makeUrl(url);
-}
-
 void AboutModel::copyRevisionToClipboard() const
 {
     QApplication::clipboard()->setText(

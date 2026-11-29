@@ -25,7 +25,6 @@ import QtQuick.Layouts 1.3
 import Muse.Ui 1.0
 import Muse.UiComponents
 import Audacity.Project 1.0
-import Muse.Cloud 1.0
 
 import "internal/ProjectsPage"
 
@@ -52,11 +51,6 @@ FocusScope {
 
     ProjectsPageModel {
         id: projectsPageModel
-    }
-
-    Component.onCompleted: {
-        tabBar.currentIndex = projectsPageModel.tabIndex
-        tabBar.completed = true
     }
 
     Rectangle {
@@ -124,15 +118,7 @@ FocusScope {
         StyledTabBar {
             id: tabBar
 
-            property bool completed: false
-
             Layout.fillWidth: true
-
-            onCurrentIndexChanged: {
-                if (completed) {
-                    projectsPageModel.tabIndex = currentIndex
-                }
-            }
 
             NavigationPanel {
                 id: navTabPanel
@@ -157,24 +143,6 @@ FocusScope {
                 navigation.panel: navTabPanel
                 navigation.column: 1
             }
-
-            StyledTabButton {
-                text: qsTrc("project", "Cloud projects")
-                visible: projectsPageModel.cloudEnabled
-
-                navigation.name: "CloudProjects"
-                navigation.panel: navTabPanel
-                navigation.column: 2
-            }
-
-            StyledTabButton {
-                text: qsTrc("project", "Cloud audio files")
-                visible: projectsPageModel.cloudEnabled
-
-                navigation.name: "CloudAudioFiles"
-                navigation.panel: navTabPanel
-                navigation.column: 3
-            }
         }
 
         RowLayout {
@@ -197,23 +165,10 @@ FocusScope {
                 accessible.name: qsTrc("project", "View buttons")
             }
 
-            FlatButton {
-                id: refreshButton
-
-                visible: tabBar.currentIndex === 1 || tabBar.currentIndex === 2
-
-                navigation.panel: viewButtonsNavPanel
-                navigation.order: 1
-
-                icon: IconCode.UPDATE
-                text: qsTrc("project", "Refresh")
-                orientation: Qt.Horizontal
-            }
-
             RadioButtonGroup {
                 id: viewTypeRadioButtons
 
-                property int navigationOrderStart: refreshButton.navigation.order + 1
+                property int navigationOrderStart: 1
 
                 implicitHeight: ui.theme.defaultButtonSize
 
@@ -253,124 +208,25 @@ FocusScope {
         }
     }
 
-    Loader {
-        id: contentLoader
-
+    RecentProjectsView {
         anchors.top: controlsRow.bottom
         anchors.topMargin: 24
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: buttonsPanel.top
 
-        sourceComponent: {
-            if (!tabBar.completed || tabBar.currentIndex < 0) {
-                return null
-            }
+        viewType: projectsPageModel.viewType
+        searchText: searchField.searchText
+        backgroundColor: background.color
+        sideMargin: prv.sideMargin
 
-            return [newAndRecentComp, cloudProjectsComp, cloudAudioFilesComp][tabBar.currentIndex]
-        }
-    }
+        navigationSection: navSec
+        navigationOrder: 4
 
-    Component {
-        id: newAndRecentComp
+        onCreateNewProjectRequested: projectsPageModel.createNewProject()
 
-        RecentProjectsView {
-            anchors.fill: parent
-
-            viewType: projectsPageModel.viewType
-            searchText: searchField.searchText
-
-            backgroundColor: background.color
-            sideMargin: prv.sideMargin
-
-            navigationSection: navSec
-            navigationOrder: 4
-
-            onCreateNewProjectRequested: {
-                projectsPageModel.createNewProject()
-            }
-
-            onOpenProjectRequested: function (projectPath, displayName) {
-                Qt.callLater(projectsPageModel.openProject, projectPath, displayName)
-            }
-
-            onOpenCloudProjectRequested: function (projectId) {
-                Qt.callLater(projectsPageModel.openCloudProject, projectId)
-            }
-        }
-    }
-
-    Component {
-        id: cloudProjectsComp
-
-        Loader {
-            anchors.fill: parent
-            source: "internal/ProjectsPage/CloudProjectsView.qml"
-
-            onLoaded: {
-                item.viewType = Qt.binding(function () {
-                    return projectsPageModel.viewType
-                })
-                item.searchText = Qt.binding(function () {
-                    return searchField.searchText
-                })
-                item.backgroundColor = Qt.binding(function () {
-                    return background.color
-                })
-                item.sideMargin = Qt.binding(function () {
-                    return prv.sideMargin
-                })
-                item.navigationSection = navSec
-                item.navigationOrder = 5
-                item.openCloudProjectRequested.connect(function (projectId) {
-                    Qt.callLater(projectsPageModel.openCloudProject, projectId)
-                })
-            }
-
-            Connections {
-                target: refreshButton
-                function onClicked() {
-                    if (item)
-                        item.refresh()
-                }
-            }
-        }
-    }
-
-    Component {
-        id: cloudAudioFilesComp
-
-        Loader {
-            anchors.fill: parent
-            source: "internal/ProjectsPage/CloudAudioFilesView.qml"
-
-            onLoaded: {
-                item.viewType = Qt.binding(function () {
-                    return projectsPageModel.viewType
-                })
-                item.searchText = Qt.binding(function () {
-                    return searchField.searchText
-                })
-                item.backgroundColor = Qt.binding(function () {
-                    return background.color
-                })
-                item.sideMargin = Qt.binding(function () {
-                    return prv.sideMargin
-                })
-                item.navigationSection = navSec
-                item.navigationOrder = 6
-                item.openCloudAudioFileRequested.connect(function (cloudItemId) {
-                    Qt.callLater(projectsPageModel.openCloudAudioFile, cloudItemId)
-                })
-            }
-
-            Connections {
-                target: refreshButton
-                function onClicked() {
-                    if (item)
-                        item.refresh()
-                }
-            }
+        onOpenProjectRequested: function (projectPath, displayName) {
+            Qt.callLater(projectsPageModel.openProject, projectPath, displayName)
         }
     }
 
@@ -399,25 +255,6 @@ FocusScope {
 
             //: accessibility name for the panel at the bottom of the "Projects" page
             accessible.name: qsTrc("project", "Projects actions")
-        }
-
-        FlatButton {
-            anchors.left: parent.left
-            anchors.leftMargin: prv.sideMargin
-            anchors.verticalCenter: parent.verticalCenter
-
-            visible: false
-
-            navigation.name: "ProjectManager"
-            navigation.panel: navBottomPanel
-            navigation.column: 1
-
-            minWidth: 216
-            text: qsTrc("project", "Project manager (online)")
-
-            onClicked: {
-                projectsPageModel.openProjectManager()
-            }
         }
 
         Row {

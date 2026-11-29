@@ -25,7 +25,42 @@ if (AU_RUN_LRELEASE)
         COMMENT "Generating .qm files" VERBATIM
     )
 
-    qt_add_lrelease(translations TS_FILES ${TS_FILES} NO_GLOBAL_TARGET QM_FILES_OUTPUT_VARIABLE QM_FILES)
+    # The upstream catalogs still contain text for the removed storefront.
+    # Strip those messages before lrelease while retaining the other translations.
+    set(AUDAX_TS_FILES)
+    foreach(ts_file IN LISTS TS_FILES)
+        file(READ "${ts_file}" catalog)
+        string(TOLOWER "${catalog}" folded)
+        if(NOT folded MATCHES "muse ?hub")
+            list(APPEND AUDAX_TS_FILES "${ts_file}")
+            continue()
+        endif()
+
+        while(folded MATCHES "muse ?hub")
+            string(FIND "${folded}" "${CMAKE_MATCH_0}" match_at)
+            string(SUBSTRING "${catalog}" 0 ${match_at} before)
+            string(SUBSTRING "${catalog}" ${match_at} -1 after)
+            string(FIND "${before}" "<message" message_start REVERSE)
+            string(FIND "${after}" "</message>" message_end)
+            if(message_start EQUAL -1 OR message_end EQUAL -1)
+                message(FATAL_ERROR "Storefront string outside translation message in ${ts_file}")
+            endif()
+
+            math(EXPR after_message "${message_end} + 10")
+            string(SUBSTRING "${before}" 0 ${message_start} kept_before)
+            string(SUBSTRING "${after}" ${after_message} -1 kept_after)
+            set(catalog "${kept_before}${kept_after}")
+            string(TOLOWER "${catalog}" folded)
+        endwhile()
+
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ts_file}")
+        get_filename_component(catalog_name "${ts_file}" NAME)
+        set(filtered_file "${CMAKE_CURRENT_BINARY_DIR}/audax/${catalog_name}")
+        file(GENERATE OUTPUT "${filtered_file}" CONTENT "${catalog}")
+        list(APPEND AUDAX_TS_FILES "${filtered_file}")
+    endforeach()
+
+    qt_add_lrelease(translations TS_FILES ${AUDAX_TS_FILES} NO_GLOBAL_TARGET QM_FILES_OUTPUT_VARIABLE QM_FILES)
 endif()
 
 install(FILES

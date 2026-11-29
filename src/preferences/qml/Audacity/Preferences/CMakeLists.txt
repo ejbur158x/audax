@@ -32,10 +32,6 @@ qt_add_qml_module(preferences_qml
         preferencesmodel.h
         recordingpreferencesmodel.cpp
         recordingpreferencesmodel.h
-        updatepreferencesmodel.cpp
-        updatepreferencesmodel.h
-        usageinfopreferencesmodel.cpp
-        usageinfopreferencesmodel.h
     QML_FILES
         AdvancedPreferencesPage.qml
         AppearancePreferencesPage.qml
@@ -49,14 +45,12 @@ qt_add_qml_module(preferences_qml
         internal/AsymmetricStereoHeightsSection.qml
         internal/AudioApiSection.qml
         internal/AudioEngineSection.qml
-        internal/AutomaticUpdateSection.qml
         internal/AutoSaveSection.qml
         internal/BufferAndLatencySection.qml
         internal/CharsetsSection.qml
         internal/ClipStyleSection.qml
         internal/ColorAndWallpaperSection.qml
         internal/ComboBoxWithTitle.qml
-        internal/CrashReportsSection.qml
         internal/CursorSection.qml
         internal/DefaultFilesSection.qml
         internal/DeleteBehaviorSection.qml
@@ -100,7 +94,6 @@ qt_add_qml_module(preferences_qml
         internal/ThemesSection.qml
         internal/UiColorsSection.qml
         internal/UiFontSection.qml
-        internal/UsageInfoSection.qml
         internal/WorkspacesAsymmetricChannelsSection.qml
         internal/WorkspacesTempoDetectionSection.qml
         internal/ZoomSection.qml
@@ -111,7 +104,6 @@ qt_add_qml_module(preferences_qml
         PreferencesPage.qml
         ShortcutsPreferencesPage.qml
         SpectrogramPreferencesPage.qml
-        UpdatePreferencesPage.qml
     RESOURCES
         resources/AsymmetricStereoHeights.svg
         resources/StereoHeightsCursor.png

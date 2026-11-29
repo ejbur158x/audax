@@ -51,7 +51,6 @@ Q_MOC_INCLUDE(< QWindow >)
 // #include "workspace/iworkspacemanager.h"
 #include "project/irecentfilescontroller.h"
 #include "extensions/iextensionsprovider.h"
-#include "update/iupdateconfiguration.h"
 
 namespace au::appshell {
 class AppMenuModel : public muse::uicomponents::AbstractMenuModel, public effects::IEffectMenuItemFactory
@@ -65,7 +64,6 @@ public:
     muse::GlobalInject<IAppShellConfiguration> configuration;
     muse::GlobalInject<IAppMenuModelHook> appMenuModelHook;
     muse::GlobalInject<effects::IEffectsProvider> effectsProvider;
-    muse::GlobalInject<muse::update::IUpdateConfiguration> updateConfiguration;
 
     muse::ContextInject<muse::actions::IActionsDispatcher> actionsDispatcher = { this };
     muse::ContextInject<muse::ui::IMainWindow> mainWindow { this };

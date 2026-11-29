@@ -40,7 +40,9 @@ Investigate an installable PWA for desktop and mobile, using WebAssembly and Web
 The development branch is based on the official Audacity 4.0.2 tag at
 7472497768314bcd4c641ef6dc91e366d92b2fcc. The desktop shell uses Qt/QML and retains the upstream audio engine and project formats.
 
-The [desktop packaging workflow](.github/workflows/audax-desktop.yml) builds a Linux x64 AppImage, an unsigned Windows x64 EXE installer and an ad-hoc-signed universal macOS DMG. Select one platform or all three from the workflow dispatch. Inspect the workflow artifacts and smoke-test logs before treating a build as releasable. The plugin-registration self-test does not cover recording, editing, project compatibility or export.
+The [desktop packaging workflow](.github/workflows/audax-desktop.yml) builds a Linux x64 AppImage, an unsigned Windows x64 EXE installer and an ad-hoc-signed universal macOS DMG. The workflow supports platform selection once it is available for manual dispatch. Inspect the workflow artifacts and smoke-test logs before treating a build as releasable. The plugin-registration self-test does not cover recording, editing, project compatibility or export.
+
+The [first hosted build](https://github.com/ejbur158x/audax/actions/runs/46215784295) was blocked by GitHub's account billing or spending limit before any runner started. To build without GitHub-hosted runners, use the matching platform's commands in the desktop workflow on a native machine. Keep the pinned submodules, use Qt 6.10.1 and set `CMAKE_PREFIX_PATH` to the installed Qt kit if CMake needs it. The package steps write to `build.artifacts/`.
 
 FFmpeg import and export support is compiled in. The packaging workflow does not ship FFmpeg shared libraries yet. AUDAX can use compatible installed `libavformat`, `libavcodec` and `libavutil` libraries detected by its upstream loader. A standalone FFmpeg executable is insufficient. WAV, AIFF, FLAC, MP3 and other formats handled by bundled codecs do not require FFmpeg.
 
