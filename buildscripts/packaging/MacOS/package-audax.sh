@@ -47,10 +47,10 @@ cmake --build "build.release-$arch" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-$(
 cmake --install "build.release-$arch" --strip
 
 app="$stage/AUDAX.app"
-lipo -verify_arch "${verify_archs[@]}" "$app/Contents/MacOS/AUDAX"
+lipo "$app/Contents/MacOS/AUDAX" -verify_arch "${verify_archs[@]}"
 while IFS= read -r -d '' binary; do
     if [[ "$(file -b "$binary")" == *Mach-O* ]]; then
-        lipo -verify_arch "${verify_archs[@]}" "$binary"
+        lipo "$binary" -verify_arch "${verify_archs[@]}"
     fi
 done < <(find "$app/Contents/Frameworks" "$app/Contents/PlugIns" -type f -print0)
 
