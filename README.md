@@ -1,29 +1,44 @@
-# Audacity
+# AUDAX
 
+**Edit audio. Nothing else.**
 
-[**Audacity**](https://www.audacityteam.org) is an easy-to-use, multi-track audio editor and recorder for Windows, macOS, GNU/Linux and other operating systems.
+AUDAX is a personal, independent fork of [Audacity](https://github.com/audacity/audacity), targeting Audacity 4.0.2 as its initial development baseline. It may be released publicly in the future.
 
-- **Recording** from any real or virtual audio device that is available to the host system.
-- **Export / Import** a wide range of audio formats, extensible with FFmpeg.
-- **High quality** using 32-bit float audio processing.
-- **Plugin Support** for multiple audio plugin formats, including VST, LV2, and AU.
-- **Macros** for chaining commands and batch processing.
-- **Scripting** in Python, Perl, or any other language that supports named pipes.
-- **Nyquist** a powerful built-in scripting language that may also be used to create plugins.
-- **Editing** multi-track editing with sample accuracy and arbitrary sample rates.
-- **Accessibility** for VI users.
-- **Analysis and visualization** tools to analyze audio or other signal data.
+## Goals
 
-## Users
+- Local-first audio editing without accounts, advertisements, promotional prompts, telemetry, automatic update checks or cloud-service dependencies.
+- Remove unnecessary Muse Hub and Audio.com integrations and remote crash-reporting uploads while preserving useful local diagnostics.
+- Replace application branding with AUDAX and the supplied project logo.
+- Retain existing theme options; no custom dark-mode redesign is required.
+- Preserve recording, multitrack editing, playback, audio processing, effects, supported plugins, import/export, accessibility and project-file compatibility.
+- Focus maintenance on security, critical fixes and platform compatibility. Avoid feature creep.
 
-For end users, the latest Windows and macOS release version of Audacity is available from the [Audacity website](https://www.audacityteam.org/download/).
-Help with using Audacity is available [here](https://audacityteam.org/help/).
+## Desktop release targets
 
-## Developers
-Build instructions are available [here](https://github.com/audacity/audacity/blob/master/BUILDING.md).
+| Platform | Architecture | Package |
+| --- | --- | --- |
+| macOS | Apple Silicon (ARM64) | DMG |
+| Windows | x86-64 | EXE installer |
+| Linux | x86-64 | AppImage |
 
-Additional development resources may be found [here](https://audacity.gitbook.io/dev/).
+## Future web edition
 
-## License
+Investigate an installable PWA for desktop and mobile, using WebAssembly and Web Audio where feasible. Audio should remain on-device without server-side processing or uploads. Browser limitations may prevent full desktop feature parity. Web implementation and touch integration are deferred until after the desktop release.
 
-Audacity is open source software licensed GPLv3. Most code files are GPLv2-or-later, with the notable exceptions being /lib-src (which contains third party libraries), as well as VST3-related code. Documentation is licensed CC-by 3.0 unless otherwise noted. Details can be found in the [license file](LICENSE.txt).
+## Development roadmap
+
+1. Establish a working Audacity 4.0.2 baseline.
+2. Disable or remove unnecessary network integrations, promotions and account functionality without breaking core editing.
+3. Rebrand the application and integrate the AUDAX logo.
+4. Replace inherited CI with targeted desktop build and packaging workflows.
+5. Verify recording, editing, effects, plugin compatibility, project compatibility, export and offline operation on all target platforms.
+
+## Status
+
+Initial development. Goals above describe intended behavior, not completed features. No release builds are verified yet.
+
+## License and attribution
+
+AUDAX is derived from Audacity, licensed under GNU GPL v3. Original copyright and license notices remain applicable. Third-party components may have separate licenses. Preserve applicable license terms and provide corresponding source when distributing covered binaries. AUDAX is independent of and not endorsed by the Audacity project or Muse Group.
+
+See the upstream [repository](https://github.com/audacity/audacity) for original development history and attribution.
