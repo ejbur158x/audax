@@ -13,3 +13,5 @@ IF (AU_MODULE_EFFECTS_NYQUIST)
     add_subdirectory(nyquist-runtime)
     add_subdirectory(nyquist-plug-ins)
 ENDIF()
+
+install(FILES "${PROJECT_SOURCE_DIR}/LICENSE.txt" DESTINATION "${AU4_SHARE_NAME}${AU4_INSTALL_NAME}")

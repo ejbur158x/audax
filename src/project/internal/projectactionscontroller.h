@@ -131,7 +131,6 @@ private:
     void handleCloudAudioOpenError(const muse::Ret& error);
     void handleCloudSaveError(const muse::Ret& error);
 
-    void shareAudio();
     void openCloudAudioFile(const muse::actions::ActionQuery& query);
 
     void updateCloudAudioPreview(const muse::actions::ActionQuery& query);

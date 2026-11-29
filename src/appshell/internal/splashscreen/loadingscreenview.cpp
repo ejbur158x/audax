@@ -22,36 +22,22 @@
 
 #include "loadingscreenview.h"
 
-#include <QApplication>
 #include <QPainter>
-#include <QScreen>
-#include <QSvgRenderer>
 
 #include "translation.h"
 
 using namespace au::appshell;
 using namespace muse;
 
-static const QString imagePath(":/resources/LoadingScreen.svg");
+static const QString imagePath(":/resources/AudaxSplash.png");
 
 static constexpr QSize loadingScreenSize(800, 380);
 
-static const QColor messageColor("#99FFFFFF");
-static constexpr QRectF messageRect(loadingScreenSize.width() / 2, 269, 0, 0);
-
-static const QString website("www.audacityteam.org");
-static constexpr QRectF versionRect(38, 322, 0, 0);
-
-static constexpr qreal versionNumberSpacing = 4.0;
-
 LoadingScreenView::LoadingScreenView(const muse::modularity::ContextPtr& ctx, QWidget* parent)
-    : QWidget(parent), muse::Contextable(ctx),
-    m_backgroundRenderer(new QSvgRenderer(imagePath, this))
+    : QWidget(parent), muse::Contextable(ctx), m_background(imagePath)
 {
     setAttribute(Qt::WA_TranslucentBackground);
     resize(loadingScreenSize);
-
-    m_message = qtrc("appshell", "Loading…\u200e");
 }
 
 bool LoadingScreenView::event(QEvent* event)
@@ -69,38 +55,9 @@ void LoadingScreenView::draw(QPainter* painter)
 {
     painter->setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
 
-    // Draw background
-    m_backgroundRenderer->render(painter);
-
-    // Draw message
-    QFont font(QString::fromStdString(uiConfiguration()->fontFamily()));
-    font.setPixelSize(uiConfiguration()->fontSize());
-
-    painter->setFont(font);
-
-    QPen pen(messageColor);
-    painter->setPen(pen);
-
-    // painter->drawText(messageRect, Qt::AlignTop | Qt::AlignHCenter | Qt::TextDontClip, m_message);
-
-    //! TODO AU4
-    Qt::AlignmentFlag alignment = Qt::AlignLeft;
-    // Qt::AlignmentFlag alignment = languagesService()->currentLanguage().direction == Qt::RightToLeft
-    //                               ? Qt::AlignLeft : Qt::AlignRight;
-
-    // Draw version number
-    pen.setColor(uiConfiguration()->currentTheme().extra["logo_main_color"].value<QColor>());
-    painter->setPen(pen);
-
-    QRectF versionBoundingRect;
-    painter->drawText(versionRect, Qt::AlignBottom | alignment | Qt::TextDontClip,
-                      qtrc("appshell", "Version %1").arg(application()->version().major()),
-                      &versionBoundingRect);
-
-    // Draw website URL
-    pen.setColor(messageColor);
-    painter->setPen(pen);
-
-    painter->drawText(versionRect.translated(0.0, versionBoundingRect.height() + versionNumberSpacing),
-                      Qt::AlignBottom | alignment | Qt::TextDontClip, website);
+    painter->drawPixmap(rect(), m_background);
+    painter->setPen(QColor("#C4C4C8"));
+    painter->drawText(QRect(28, 0, width() - 56, height() - 24),
+                      Qt::AlignLeft | Qt::AlignBottom,
+                      qtrc("appshell", "Version %1").arg(application()->version().toString().toQString()));
 }

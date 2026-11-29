@@ -422,10 +422,7 @@ void PCMImportFileHandle::Import(
         tags->SetTag(TAG_GENRE, UTF8CTOWX(str));
     }
 
-    // To begin with, only trust the Muse Hub, with whom we collaborate and can
-    // ensure they comply. In the future we may extend this list.
-    const std::vector<std::string> trustedDistributors { "Muse Hub" };
-    if (const auto acidTags = LibImportExport::GetAcidizerTags(*mFile, trustedDistributors)) {
+    if (const auto acidTags = LibImportExport::GetAcidizerTags(*mFile, {})) {
         outAcidTags.emplace(*acidTags);
     }
 

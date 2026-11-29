@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.ejbur158x.audax@MUSE_APP_INSTALL_SUFFIX@</id>
+  <launchable type="desktop-id">io.github.ejbur158x.audax@MUSE_APP_INSTALL_SUFFIX@.desktop</launchable>
+  <project_license>GPL-3.0-only</project_license>
+  <metadata_license>CC0-1.0</metadata_license>
+  <name>AUDAX</name>
+  <summary>Record and edit audio</summary>
+  <description>
+    <p>AUDAX is an independent, local-first fork of Audacity for recording, editing, mixing and exporting audio.</p>
+  </description>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+  </categories>
+  <content_rating type="oars-1.1" />
+  <url type="homepage">https://github.com/ejbur158x/audax</url>
+</component>

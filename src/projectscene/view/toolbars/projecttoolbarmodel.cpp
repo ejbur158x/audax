@@ -3,8 +3,6 @@
 */
 #include "projecttoolbarmodel.h"
 
-#include "au3-musehub/MuseHubService.h"
-
 #include "uicomponents/qml/Muse/UiComponents/toolbaritem.h"
 
 using namespace au::projectscene;
@@ -23,14 +21,6 @@ void ProjectToolBarModel::load()
         "audio-setup",
     };
 
-    if (au3CloudService()->enabled()) {
-        itemsCodes.push_back("file-share-audio");
-    }
-
-#ifndef Q_OS_LINUX
-    itemsCodes.push_back("get-effects");
-#endif
-
     ToolBarItemList items;
     for (const ActionCode& code : itemsCodes) {
         ToolBarItem* item = makeItem(code);
@@ -46,15 +36,6 @@ void ProjectToolBarModel::load()
     });
 
     dispatcher()->reg(this, "audio-setup", [this]() { emit openAudioSetupContextMenu(); });
-    dispatcher()->reg(this, "get-effects", [this]() {
-        if (audacity::musehub::IsMuseHubRegistered()) {
-            platformInteractive()->openUrl(audacity::musehub::GetPluginsUrl());
-            return;
-        }
-
-        emit openGetEffectsDialog();
-    });
-
     m_loaded = true;
 }
 

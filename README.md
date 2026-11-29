@@ -9,7 +9,7 @@ AUDAX is a personal, independent fork of [Audacity](https://github.com/audacity/
 - Local-first audio editing without accounts, advertisements, promotional prompts, telemetry, automatic update checks or cloud-service dependencies.
 - Remove all MuseHub integrations, links, promotions, launch hooks and bundled installers from the shipped application and distribution. Remove Audio.com integrations and remote crash-reporting uploads while preserving useful local diagnostics. Retain required third-party framework code and legal attribution.
 - Replace application branding with AUDAX and the supplied project logo.
-- Retain existing theme options; no custom dark-mode redesign is required.
+- Retain the existing theme system and refine the Dark palette with neutral charcoal surfaces and clearer contrast.
 - Preserve recording, multitrack editing, playback, audio processing, effects, supported plugins, import/export, accessibility and project-file compatibility.
 - Focus maintenance on security, critical fixes and platform compatibility. Avoid feature creep.
 
@@ -37,7 +37,12 @@ Investigate an installable PWA for desktop and mobile, using WebAssembly and Web
 
 ## Status
 
-Initial development. Goals above describe intended behavior, not completed features. No release builds are verified yet.
+The development branch is based on the official Audacity 4.0.2 tag at
+7472497768314bcd4c641ef6dc91e366d92b2fcc. The desktop shell uses Qt/QML and retains the upstream audio engine and project formats.
+
+The [desktop packaging workflow](.github/workflows/audax-desktop.yml) builds a Linux x64 AppImage, an unsigned Windows x64 EXE installer and an ad-hoc-signed universal macOS DMG. Select one platform or all three from the workflow dispatch. Inspect the workflow artifacts and smoke-test logs before treating a build as releasable. The plugin-registration self-test does not cover recording, editing, project compatibility or export.
+
+FFmpeg import and export support is compiled in. The packaging workflow does not ship FFmpeg shared libraries yet. AUDAX can use compatible installed `libavformat`, `libavcodec` and `libavutil` libraries detected by its upstream loader. A standalone FFmpeg executable is insufficient. WAV, AIFF, FLAC, MP3 and other formats handled by bundled codecs do not require FFmpeg.
 
 ## License and attribution
 

@@ -1,0 +1,118 @@
+name: AUDAX desktop packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Desktop target
+        type: choice
+        options: [all, linux, macos, windows]
+        default: all
+  push:
+    branches: [audax-development]
+    paths: [.github/workflows/audax-desktop.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audax-desktop-${{ github.ref }}-${{ inputs.platform || 'all' }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            runner: ubuntu-22.04
+            qt_arch: linux_gcc_64
+            artifact: AUDAX-linux-x64.AppImage
+          - platform: macos
+            runner: macos-26
+            qt_arch: clang_64
+            artifact: AUDAX-macos-universal.dmg
+          - platform: windows
+            runner: windows-2022
+            qt_arch: win64_msvc2022_64
+            artifact: AUDAX-windows-x64.exe
+    name: Build ${{ matrix.artifact }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - name: Check out AUDAX and its pinned dependencies
+        if: github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == matrix.platform
+        id: checkout
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: jurplel/install-qt-action@v4
+        if: steps.checkout.outcome == 'success'
+        with:
+          version: '6.10.1'
+          arch: ${{ matrix.qt_arch }}
+          modules: qt5compat qtnetworkauth qtshadertools qtwebsockets qtgraphs qtquick3d
+      - name: Build, package and smoke-test Linux
+        if: steps.checkout.outcome == 'success' && matrix.platform == 'linux'
+        run: |
+          bash buildscripts/ci/linux/setup.sh
+          sudo apt-get install -y --no-install-recommends patchelf
+          source "$HOME/build_tools/environment.sh"
+          cmake -DBUILD_TYPE=APPIMAGE -DBUILD_MODE=release \
+            -DBUILD_NUMBER="${{ github.run_number }}" -DBUILD_ENABLE_UNIT_TESTS=OFF \
+            -DENABLE_CRASHPAD_CLIENT=OFF -DINSTALL_DIR="$PWD/build.install" -P ci_build.cmake
+          cmake -P buildscripts/ci/linux/package.cmake
+          export AU_QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORM=offscreen
+          ./build.artifacts/AUDAX-linux-x64.AppImage --appimage-extract-and-run --plugin-registration-self-test
+      - name: Build and verify universal macOS DMG
+        if: steps.checkout.outcome == 'success' && matrix.platform == 'macos'
+        run: |
+          cmake -S . -B build.release -G Ninja \
+            -DAU4_BUILD_MODE=release -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_BUILD_NUMBER="${{ github.run_number }}" \
+            -DCMAKE_OSX_ARCHITECTURES='arm64;x86_64' -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 \
+            -DCMAKE_INSTALL_PREFIX="$PWD/build.install"
+          cmake --build build.release
+          cmake --install build.release --strip
+          app="$PWD/build.install/AUDAX.app"
+          lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/AUDAX"
+          codesign --force --deep --sign - "$app"
+          "$app/Contents/MacOS/AUDAX" --plugin-registration-self-test
+          ln -s /Applications build.install/Applications
+          mkdir -p build.artifacts
+          hdiutil create -volname AUDAX -srcfolder build.install -format UDZO \
+            build.artifacts/AUDAX-macos-universal.dmg
+          hdiutil verify build.artifacts/AUDAX-macos-universal.dmg
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: steps.checkout.outcome == 'success' && matrix.platform == 'windows'
+        with:
+          arch: x64
+      - name: Build, smoke-test and package Windows
+        if: steps.checkout.outcome == 'success' && matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          cmake -S . -B build.release -G Ninja -DAU4_BUILD_MODE=release -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DCMAKE_BUILD_NUMBER=${{ github.run_number }}" "-DCMAKE_INSTALL_PREFIX=$PWD/build.install"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build build.release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --install build.release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $test = Start-Process -FilePath build.install/bin/AUDAX.exe -ArgumentList '--plugin-registration-self-test' -PassThru -Wait
+          if ($test.ExitCode) { exit $test.ExitCode }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) {
+            choco install innosetup --no-progress -y
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          $version = (Get-Item build.install/bin/AUDAX.exe).VersionInfo.ProductVersion
+          & $iscc "/DAudaxVersion=$version" "/DStageDir=$PWD\build.install" "/O$PWD\build.artifacts" buildscripts/packaging/Windows/AUDAX.iss
+      - uses: actions/upload-artifact@v7
+        if: steps.checkout.outcome == 'success'
+        with:
+          name: ${{ matrix.artifact }}
+          path: build.artifacts/${{ matrix.artifact }}
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

@@ -29,7 +29,7 @@ import Audacity.AppShell
 Item {
     id: root
 
-    width: radioButtonList.width
+    width: radioButtonList.width + wordmark.width + 24
     height: radioButtonList.height
 
     property alias navigation: navPanel
@@ -64,8 +64,29 @@ Item {
         accessible.name: qsTrc("appshell", "Main toolbar")
     }
 
+    Rectangle {
+        id: wordmark
+
+        anchors.left: parent.left
+        anchors.leftMargin: 12
+        anchors.verticalCenter: parent.verticalCenter
+        width: 80
+        height: 26
+        radius: 4
+        color: "#242426"
+
+        Image {
+            anchors.fill: parent
+            anchors.margins: 3
+            fillMode: Image.PreserveAspectFit
+            source: "qrc:/resources/audax-streak.svg"
+        }
+    }
+
     RadioButtonGroup {
         id: radioButtonList
+        anchors.left: wordmark.right
+        anchors.leftMargin: 12
         spacing: 0
 
         model: toolBarModel

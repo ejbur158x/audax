@@ -191,7 +191,7 @@ elseif(BUILD_TYPE STREQUAL "APPIMAGE")
     file(WRITE ${INSTALL_DIR}/install_manifest.txt "${PORTABLE_MANIFEST}")
 
     file(COPY
-        ${BUILD_DIR}/org.audacityteam.Audacity${INSTALL_SUFFIX}.desktop
+        ${BUILD_DIR}/io.github.ejbur158x.audax${INSTALL_SUFFIX}.desktop
         DESTINATION ${INSTALL_DIR}
     )
 

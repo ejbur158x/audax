@@ -52,6 +52,10 @@ std::optional<LibFileFormats::AcidizerTags> GetAcidizerTags(
                                                     / duration };
     }
 
+    if (trustedDistributors.empty()) {
+        return {};
+    }
+
     // There is loop info, but in some unexpected combination. We don't trust it
     // unless it is from a trusted distributor.
     SF_CHUNK_INFO info;

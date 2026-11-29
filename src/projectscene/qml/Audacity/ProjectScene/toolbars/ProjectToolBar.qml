@@ -13,7 +13,7 @@ StyledToolBarView {
     property alias isCompactMode: toolBarModel.isCompactMode
 
     navigationPanel.name: "ProjectToolBar"
-    navigationPanel.accessible.name: qsTrc("projectscene", "Audio setup and sharing")
+    navigationPanel.accessible.name: qsTrc("projectscene", "Audio setup")
 
     spacing: 2
     rowHeight: 28
@@ -25,10 +25,6 @@ StyledToolBarView {
 
         onOpenAudioSetupContextMenu: {
             audioSetupContextMenuLoader.show(Qt.point(root.width / 3, root.rowHeight + bottomMargin), audioSetupContextMenuModel.items)
-        }
-
-        onOpenGetEffectsDialog: {
-            api.launcher.open("audacity://projectscene/geteffects")
         }
     }
 

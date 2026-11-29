@@ -14,7 +14,7 @@ set(EXECUTABLE_NAME audacity)
 include(GetPlatformInfo)
 
 if (OS_IS_WIN)
-    set(APP_OUTPUT_NAME ${MUSE_APP_NAME}${MUSE_APP_VERSION_MAJOR})
+    set(APP_OUTPUT_NAME AUDAX)
 
     include(GetCompilerInfo)
     
@@ -50,9 +50,7 @@ if (OS_IS_WIN)
 
 elseif(OS_IS_LIN)
 
-    if (MUSE_APP_INSTALL_SUFFIX)
-        set(APP_OUTPUT_NAME "${EXECUTABLE_NAME}${MUSE_APP_INSTALL_SUFFIX}")
-    endif()
+    set(APP_OUTPUT_NAME "audax${MUSE_APP_INSTALL_SUFFIX}")
 
     # $ORIGIN/../lib holds the bundled extdeps libraries (see require_dep).
     set(CMAKE_INSTALL_RPATH "\$ORIGIN/../lib;${QT_INSTALL_LIBS}")
@@ -61,7 +59,7 @@ elseif(OS_IS_LIN)
     endif(BUILD_SHARED_LIBS)
 
 elseif(OS_IS_MAC)
-    set(EXECUTABLE_NAME audacity MACOSX_BUNDLE)
+    set(APP_OUTPUT_NAME AUDAX)
     set(MACOSX_BUNDLE_GUI_IDENTIFIER ${MUSE_APP_GUI_IDENTIFIER})
     set(MACOSX_BUNDLE_BUNDLE_NAME ${MUSE_APP_TITLE})
     set(MACOSX_BUNDLE_LONG_VERSION_STRING ${MUSE_APP_VERSION})
@@ -257,8 +255,10 @@ if (OS_IS_MAC)
         endif()
     endforeach()
 
-    include(${PROJECT_SOURCE_DIR}/share/icons/SetupIconComposerIcon.cmake)
-    target_setup_iconcomposer_icon(audacity "${PROJECT_SOURCE_DIR}/share/icons/AppIcon/AppIcon.icon")
+    set(audax_icon "${PROJECT_SOURCE_DIR}/share/icons/AppIcon/AU4_AppIcon.icns")
+    set(MACOSX_BUNDLE_ICON_FILE AU4_AppIcon.icns)
+    set_source_files_properties("${audax_icon}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    target_sources(audacity PRIVATE "${audax_icon}")
 
     set_target_properties(audacity
         PROPERTIES MACOSX_BUNDLE_INFO_PLIST ${PROJECT_SOURCE_DIR}/buildscripts/packaging/MacOS/MacOSXBundleInfo.plist.in
@@ -321,6 +321,7 @@ add_dependencies(audacity builtin-workspaces)
 if (OS_IS_WIN)
 
     install(TARGETS ${EXECUTABLE_NAME} RUNTIME DESTINATION bin )
+    include(InstallRequiredSystemLibraries)
 
     include(GetCompilerInfo)
 
@@ -399,7 +400,7 @@ elseif(OS_IS_MAC)
 
     if(MUSE_MODULE_DIAGNOSTICS_CRASHPAD_CLIENT)
         install(PROGRAMS "${MUSE_MODULE_DIAGNOSTICS_CRASHPAD_HANDLER_PATH}"
-            DESTINATION audacity.app/Contents/MacOS
+            DESTINATION AUDAX.app/Contents/MacOS
         )
     endif()
 

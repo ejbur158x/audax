@@ -79,7 +79,7 @@ if(AU_MODULE_EFFECTS_VST)
     add_subdirectory(vst3)
 endif()
 
-# RapidJSON (header-only, used by au3-musehub, au3-cloud-audiocom, au3-import-export, au3-sentry-reporting)
+# RapidJSON (header-only, used by au3-cloud-audiocom, au3-import-export, au3-sentry-reporting)
 rapidjson_add_to_build()
 
 # Include AU3 libraries - this will add all library subdirectories

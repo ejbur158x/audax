@@ -28,7 +28,7 @@ static void app_init_qrc()
     Q_INIT_RESOURCE(app);
 }
 
-#ifndef MU_BUILD_CRASHPAD_CLIENT
+#ifndef MUSE_MODULE_DIAGNOSTICS_CRASHPAD_CLIENT
 static void crashCallback(int signum)
 {
     const char* signame = "UNKNOWN SIGNAME";
@@ -93,9 +93,9 @@ int main(int argc, char** argv)
 
     const char* appName;
 #ifdef MUSE_APP_UNSTABLE
-    appName  = "Audacity4Development";
+    appName  = "AUDAXDevelopment";
 #else
-    appName  = "Audacity4";
+    appName  = "AUDAX";
 #endif
 
 #ifdef Q_OS_WIN
@@ -110,8 +110,8 @@ int main(int argc, char** argv)
     QGuiApplication::styleHints()->setMousePressAndHoldInterval(250);
 
     QCoreApplication::setApplicationName(appName);
-    QCoreApplication::setOrganizationName("Audacity");
-    QCoreApplication::setOrganizationDomain("audacityteam.org");
+    QCoreApplication::setOrganizationName("AUDAX");
+    QCoreApplication::setOrganizationDomain("github.com");
     QCoreApplication::setApplicationVersion(MUSE_APP_VERSION);
 
 #if !defined(Q_OS_WIN) && !defined(Q_OS_DARWIN) && !defined(Q_OS_WASM)
@@ -119,7 +119,7 @@ int main(int argc, char** argv)
 #define MUSE_APP_INSTALL_SUFFIX ""
 #endif
     // Any OS that uses Freedesktop.org Desktop Entry Specification (e.g. Linux, BSD)
-    QGuiApplication::setDesktopFileName("org.audacityteam.Audacity" MUSE_APP_INSTALL_SUFFIX ".desktop");
+    QGuiApplication::setDesktopFileName("io.github.ejbur158x.audax" MUSE_APP_INSTALL_SUFFIX ".desktop");
 #endif
 
     // Force the 8-bit text encoding to UTF-8. This is the default encoding on all supported platforms except for MSVC under Windows, which

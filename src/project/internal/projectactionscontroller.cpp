@@ -82,7 +82,6 @@ const muse::actions::ActionCodeList& prohibitedWhileRecording()
         "export-audio",
         "export-labels",
         "export-midi",
-        "file-share-audio",
         "audacity://cloud/update-audio-preview",
         "audacity://cloud/update-audio-preview-for-project",
     };
@@ -121,7 +120,6 @@ const std::unordered_set<muse::actions::ActionCode>& prohibitedOnNonCloudProject
 const muse::actions::ActionCodeList& prohibitedWithoutAudio()
 {
     static const muse::actions::ActionCodeList codes {
-        "file-share-audio",
         "audacity://cloud/update-audio-preview",
         "export-audio",
     };
@@ -161,7 +159,6 @@ void ProjectActionsController::init()
     //! right now there's only BasicUI stub which means there's no progress dialog shown on saving
     dispatcher()->reg(this, "file-save-as", [this]() { saveProject(SaveMode::SaveAs); });
 
-    dispatcher()->reg(this, "file-share-audio", this, &ProjectActionsController::shareAudio);
     dispatcher()->reg(this, OPEN_CLOUD_AUDIO_FILE_URI, this, &ProjectActionsController::openCloudAudioFile);
     dispatcher()->reg(this, UPDATE_AUDIO_PREVIEW_ACTION, this, &ProjectActionsController::updateCloudAudioPreview);
     dispatcher()->reg(this, UPDATE_AUDIO_PREVIEW_FOR_PROJECT_ACTION, this, &ProjectActionsController::updateCloudAudioPreview);
@@ -1335,67 +1332,6 @@ void ProjectActionsController::warnProjectCannotBeOpened(const Ret& ret, const m
     interactive()->error(title, body);
 }
 
-void ProjectActionsController::shareAudio()
-{
-    if (!audioComService()->enabled()) {
-        LOGE() << "Cloud support is not available";
-        return;
-    }
-
-    muse::UriQuery query(SAVE_TO_CLOUD_URI);
-    query.addParam("formTitle", Val(trc("cloud", "Track title")));
-    query.addParam("title", Val(trc("cloud", "Share audio")));
-    query.addParam("actionText", Val(trc("cloud", "Share")));
-
-    RetVal<Val> rv = interactive()->openSync(query);
-    if (!rv.ret) {
-        return;
-    }
-
-    std::string title = rv.val.toQString().toStdString();
-    if (title.empty()) {
-        return;
-    }
-
-    auto [shareRet, progress] = audioComService()->shareAudio(title);
-    if (!shareRet || !progress) {
-        return;
-    }
-
-    progress->finished().onReceive(this, [this](const ProgressResult& result) {
-        if (result.ret.success()) {
-            const bool dismissable = false;
-            toastService()->show(trc("global", "Success"),
-                                 trc("cloud", "Audio shared to audio.com"),
-                                 muse::ui::IconCode::Code::TICK,
-                                 dismissable,
-            {
-                { trc("global", "Dismiss"), muse::toast::ToastActionCode::None },
-                { trc("cloud", "View on audio.com"), muse::toast::ToastActionCode::Custom }
-            }
-                                 ).onResolve(this, [this, url = result.val.toQString()](muse::toast::ToastActionCode actionCode) {
-                if (actionCode == muse::toast::ToastActionCode::Custom) {
-                    platformInteractive()->openUrl(url);
-                }
-            });
-        } else {
-            handleCloudSaveError(result.ret);
-        }
-    });
-
-    const bool dismissable = false;
-    const bool showProgressInfo = true;
-    toastService()->showWithProgress(
-        trc("cloud", "Sharing audio to audio.com…"),
-        {},
-        progress,
-        muse::ui::IconCode::Code::SHARE_AUDIO,
-        dismissable,
-        {},
-        showProgressInfo
-        );
-}
-
 void ProjectActionsController::openCloudAudioFile(const muse::actions::ActionQuery& query)
 {
     const auto audioId = query.param("audioId").toString();
@@ -1636,25 +1572,6 @@ bool ProjectActionsController::dispatchAudioPreviewToWindowWithProject(const mus
 
 void ProjectActionsController::exportAudio()
 {
-    if (audioComService()->enabled() && exportConfiguration()->askExportLocationType()) {
-        muse::UriQuery query(ASK_LOCATION_TYPE_URI);
-        query.addParam("purpose", Val(std::string("export")));
-        query.addParam("askAgain", Val(true));
-
-        RetVal<Val> rv = interactive()->openSync(query);
-        if (!rv.ret) {
-            return;
-        }
-
-        QVariantMap vals = rv.val.toQVariant().toMap();
-        exportConfiguration()->setAskExportLocationType(vals["askAgain"].toBool());
-
-        if (static_cast<SaveLocationType>(vals["locationType"].toInt()) == SaveLocationType::Cloud) {
-            shareAudio();
-            return;
-        }
-    }
-
     interactive()->open(EXPORT_URI);
 }
 

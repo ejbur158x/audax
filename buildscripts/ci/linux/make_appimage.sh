@@ -73,17 +73,6 @@ fi
 export PATH="$BUILD_TOOLS/linuxdeploy:$PATH"
 linuxdeploy --list-plugins
 
-if [[ ! -d $BUILD_TOOLS/appimageupdatetool ]]; then
-  mkdir $BUILD_TOOLS/appimageupdatetool
-  cd $BUILD_TOOLS/appimageupdatetool
-  install_appimage_tool appimageupdatetool
-  cd $ORIGIN_DIR
-fi
-if [[ "${UPDATE_INFORMATION}" ]]; then
-  export PATH="$BUILD_TOOLS/appimageupdatetool:$PATH"
-  appimageupdatetool --version
-fi
-
 ##########################################################################
 # BUNDLE DEPENDENCIES INTO APPDIR
 ##########################################################################
@@ -217,19 +206,6 @@ fallback_libraries=(
   libOpenGL.so.0 # https://bugreports.qt.io/browse/QTBUG-89754
 )
 
-# PREVIOUSLY EXTRACTED APPIMAGES
-# These include their own dependencies. We bundle them uncompressed to avoid
-# creating a double layer of compression (AppImage inside AppImage).
-if [[ "${UPDATE_INFORMATION}" ]]; then
-extracted_appimages=(
-  appimageupdatetool
-)
-else
-extracted_appimages=(
-  # none
-)
-fi
-
 for file in "${unwanted_files[@]}"; do
   rm -rf "${appdir}/${file}"
 done
@@ -246,25 +222,6 @@ done
 
 for fb_lib in "${fallback_libraries[@]}"; do
   fallback_library "${fb_lib}"
-done
-
-for name in "${extracted_appimages[@]}"; do
-  symlink="$(which "${name}")"
-  apprun="$(dirname "${symlink}")/$(readlink "${symlink}")"
-  if [[ ! -L "${symlink}" || ! -f "${apprun}" ]]; then
-    echo "$0: Warning: Unable to find AppImage for '${name}'. Will not bundle." >&2
-    continue
-  fi
-  extracted_appdir_path="$(dirname "${apprun}")"
-  extracted_appdir_name="$(basename "${extracted_appdir_path}")"
-  cp -r "${extracted_appdir_path}" "${appdir}/"
-  cat >"${appdir}/bin/${name}" <<EOF
-#!/bin/sh
-unset APPDIR APPIMAGE # clear outer values before running inner AppImage
-HERE="\$(dirname "\$(readlink -f "\$0")")"
-exec "\${HERE}/../${extracted_appdir_name}/AppRun" "\$@"
-EOF
-  chmod +x "${appdir}/bin/${name}"
 done
 
 # METHOD OF LAST RESORT
@@ -319,32 +276,5 @@ done < <(find "${appdir}" -type f -print0)
 # TURN APPDIR INTO AN APPIMAGE
 ##########################################################################
 
-appimage="${APPIMAGE_NAME}" # name to use for AppImage file
-
-appimagetool_args=( # array
-  --no-appstream # do not check upstream metadata
-  )
-
-created_files=(
-  "${appimage}"
-  )
-
-if [[ "${UPDATE_INFORMATION}" ]]; then
-  appimagetool_args+=( # append to array
-    --updateinformation "${UPDATE_INFORMATION}"
-    )
-  created_files+=(
-    "${appimage}.zsync" # this file will contain delta update data
-    )
-else
-  cat >&2 <<EOF
-$0: Automatic updates disabled.
-To enable automatic updates, please set the env. variable UPDATE_INFORMATION
-according to <https://github.com/AppImage/AppImageSpec/blob/master/draft.md>.
-EOF
-fi
-
-# create AppImage
-appimagetool "${appimagetool_args[@]}" "${appdir}" "${appimage}"
-
+appimagetool --no-appstream "${appdir}" "${APPIMAGE_NAME}" || exit $?
 echo "Making AppImage finished"

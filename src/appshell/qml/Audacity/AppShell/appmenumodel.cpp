@@ -249,16 +249,13 @@ MenuItem* AppMenuModel::makeFileMenu()
         makeSeparator(),
 
         makeMenuItem("file-save"),
-        makeMenuItem("file-save-to-cloud"),
         makeMenuItem("file-save-as"),
-        makeMenuItem("audacity://cloud/update-audio-preview"),
 
         makeSeparator(),
 
         makeMenuItem("export-audio"),
         // makeMenu(TranslatableString("appshell-menu-export-other", "&Export other"), makeExportItems(), "menu-export-other"),
         makeMenuItem("export-labels"),
-        makeMenuItem("file-share-audio"),
 
         makeSeparator(),
 
@@ -498,19 +495,12 @@ MenuItem* AppMenuModel::makeHelpMenu()
         // makeMenuItem("tutorials"),
         makeMenuItem("online-handbook"),
         makeSeparator(),
-        // makeMenu(TranslatableString("appshell-menu-diagnostics", "Diagnostics"), makeDiagnosticsItems(), "menu-diagnostics", false),
-        // makeSeparator(),
-        // makeMenuItem("link-account"),
+        makeDiagnosticMenu(),
         makeMenuItem("about-audacity", MenuItemRole::AboutRole),
         makeMenuItem("about-qt", MenuItemRole::AboutQtRole),
         makeSeparator(),
         makeMenuItem("revert-factory")
     };
-
-    if (updateConfiguration()->isAppUpdatable()) {
-        helpItems.push_front(makeSeparator());
-        helpItems.push_front(makeMenuItem("check-update"));
-    }
 
     return makeMenu(TranslatableString("appshell-menu-help", "&Help"), helpItems, "menu-help");
 }

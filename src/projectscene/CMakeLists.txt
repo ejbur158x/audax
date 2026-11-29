@@ -106,8 +106,6 @@ set(MODULE_SRC
     ${CMAKE_CURRENT_LIST_DIR}/view/toolbars/audiosetupcontextmenumodel.cpp
     ${CMAKE_CURRENT_LIST_DIR}/view/toolbars/audiosetupcontextmenumodel.h
 
-    ${CMAKE_CURRENT_LIST_DIR}/view/toolbars/geteffectsmodel.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/view/toolbars/geteffectsmodel.h
 
     ${CMAKE_CURRENT_LIST_DIR}/view/tracksitemsview/au3/isamplespainter.h
     ${CMAKE_CURRENT_LIST_DIR}/view/tracksitemsview/au3/samplespainter.h

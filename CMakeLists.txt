@@ -4,7 +4,7 @@
 #
 # **********************************************************************
 
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.25)
 
 cmake_policy(SET CMP0091 OLD) # not set MSVC default args
 
@@ -73,7 +73,7 @@ option(AU_BUILD_APPSHELL_MODULE "Build appshell module" ON)
 option(AU_BUILD_APPSHELL_TESTS "Build appshell tests" ${MUSE_ENABLE_UNIT_TESTS})
 option(AU_BUILD_AU3AUDIO_TESTS "Build au3audio tests" ${MUSE_ENABLE_UNIT_TESTS})
 option(AU_BUILD_AUTOMATION_TESTS "Build automation tests" ${MUSE_ENABLE_UNIT_TESTS})
-option(AU_BUILD_CLOUD_AUDIOCOM "Build cloud audiocom module" OFF)
+set(AU_BUILD_CLOUD_AUDIOCOM OFF)
 option(AU_BUILD_CONTEXT_TESTS "Build context tests" ${MUSE_ENABLE_UNIT_TESTS})
 option(AU_BUILD_EFFECTS_MODULE "Build effects module" ON)
 option(AU_BUILD_EFFECTS_TESTS "Build effects tests" ${MUSE_ENABLE_UNIT_TESTS})
@@ -90,7 +90,7 @@ option(AU_BUILD_RECORD_TESTS "Build record tests" ${MUSE_ENABLE_UNIT_TESTS})
 option(AU_BUILD_SHARED_TESTS "Build shared tests" ${MUSE_ENABLE_UNIT_TESTS})
 option(AU_BUILD_TRACKEDIT_TESTS "Build trackedit tests" ${MUSE_ENABLE_UNIT_TESTS})
 option(AU_BUILD_UICOMPONENTS_TESTS "Build uicomponents tests" ${MUSE_ENABLE_UNIT_TESTS})
-option(AU_BUILD_USAGEINFO_MODULE "Build usage info module" OFF)
+set(AU_BUILD_USAGEINFO_MODULE OFF)
 
 option(AU_MODULE_EFFECTS_VST "Build audacity vst module" ON)
 option(AU_MODULE_EFFECTS_NYQUIST "Build audacity nyquist module" ON)
@@ -108,7 +108,7 @@ option(AU_USE_SBSMS "Build with SBSMS support for time-stretching effects" ON)
 option(AU_USE_SOUNDTOUCH "Build with SoundTouch support for pitch/tempo effects" ON)
 
 # Networking
-option(AU_USE_LIBCURL "Use libcurl for HTTP requests" OFF)
+set(AU_USE_LIBCURL OFF)
 
 # Time track
 option(AU_LOAD_TIMETRACK "Load time track from Audacity 3 projects" OFF)
@@ -123,6 +123,11 @@ set(MUSE_MODULE_AUDIOPLUGINS ON)
 set(MUSE_MODULE_CLOUD ${AU_BUILD_CLOUD_AUDIOCOM})
 set(MUSE_MODULE_CLOUD_MUSESCORECOM OFF CACHE BOOL "Enable MuseScore.com account" FORCE)
 set(MUSE_MODULE_DIAGNOSTICS ON)
+set(MUSE_MODULE_DIAGNOSTICS_CRASHPAD_CLIENT OFF)
+set(MUSE_MODULE_DIAGNOSTICS_CRASHREPORT_URL "")
+set(MUSE_MODULE_AUDIOPLUGINS_CRASHREPORT_URL "")
+set(audacity_has_sentry_reporting OFF)
+set(MUSE_MODULE_UPDATE OFF)
 set(MUSE_MODULE_DRAW ON)
 set(MUSE_MODULE_DRAW_TESTS OFF)
 set(MUSE_MODULE_EXTENSIONS ON)
@@ -135,7 +140,7 @@ set(MUSE_MODULE_MPE OFF)
 set(MUSE_MODULE_MULTIWINDOWS ON)
 set(MUSE_MODULE_MULTIWINDOWS_SINGLEPROC_MODE ON)
 set(MUSE_MODULE_MUSESAMPLER OFF)
-set(MUSE_MODULE_NETWORK ON)
+set(MUSE_MODULE_NETWORK OFF)
 set(MUSE_MODULE_SHORTCUTS ON)
 set(MUSE_MODULE_TESTFLOW ON)
 set(MUSE_MODULE_TOAST ON)
@@ -224,7 +229,3 @@ endif()
 if (OS_IS_LIN)
     include(${CMAKE_CURRENT_LIST_DIR}/buildscripts/packaging/Linux+BSD/SetupAppImagePackaging.cmake)
 endif(OS_IS_LIN)
-
-if (OS_IS_WIN)
-    include(${CMAKE_CURRENT_LIST_DIR}/buildscripts/packaging/Windows/SetupWindowsPackaging.cmake)
-endif(OS_IS_WIN)

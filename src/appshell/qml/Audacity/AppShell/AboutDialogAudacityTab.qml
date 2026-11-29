@@ -25,14 +25,22 @@ ColumnLayout {
         readonly property int contentTextMargin: 12
         readonly property int contentTextSpacing: 8
 
-        readonly property string versionSubtitle: qsTrc("appshell/about", "Audacity the free, open source, cross-platform software for recording and editing sounds.")
+        readonly property string versionSubtitle: qsTrc("appshell/about", "AUDAX is a free, open-source audio editor based on Audacity.")
     }
 
-    Image {
+    Rectangle {
         Layout.fillWidth: true
+        Layout.preferredHeight: 148
+        color: "#242426"
+        radius: 6
 
-        source: "qrc:/resources/AboutBanner.png"
-        sourceSize.width: root.width
+        Image {
+            anchors.centerIn: parent
+            width: Math.min(parent.width - 32, 320)
+            height: 96
+            fillMode: Image.PreserveAspectFit
+            source: "qrc:/resources/audax-streak.svg"
+        }
 
         MouseArea {
             anchors.fill: parent

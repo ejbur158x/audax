@@ -21,8 +21,8 @@
 #include "framework/uicomponents/uicomponentsmodule.h"
 #include "framework/dockwindow/dockmodule.h"
 #include "framework/toast/toastmodule.h"
-#include "framework/cloud/cloudmodule.h"
-#include "framework/network/networkmodule.h"
+#include "framework/stubs/cloud/cloudstubmodule.h"
+#include "framework/stubs/network/networkstubmodule.h"
 #ifdef MUSE_MODULE_UPDATE
 #include "framework/update/updatemodule.h"
 #else

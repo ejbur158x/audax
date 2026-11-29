@@ -74,13 +74,10 @@ void AppShellModule::resolveImports()
     if (ir) {
         ir->registerPageUri(muse::Uri("audacity://home"));
         ir->registerPageUri(muse::Uri("audacity://project"));
-        ir->registerPageUri(muse::Uri("audacity://publish"));
         ir->registerPageUri(muse::Uri("audacity://devtools"));
 
         ir->registerQmlUri(muse::Uri("audacity://about/audacity"), "Audacity.AppShell", "AboutDialog");
         ir->registerQmlUri(muse::Uri("audacity://firstLaunchSetup"), "Audacity.AppShell", "FirstLaunchSetupDialog");
-        ir->registerQmlUri(muse::Uri("audacity://signin/audiocom"), "Audacity.AppShell", "SigninAudiocomDialog");
-        ir->registerQmlUri(muse::Uri("audacity://welcomedialog"), "Audacity.AppShell", "WelcomeDialog");
     }
 }
 

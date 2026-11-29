@@ -36,17 +36,6 @@ PreferencesPage {
     GeneralPreferencesModel {
         id: preferencesModel
 
-        onReceivingUpdateForCurrentLanguage: function (current, total, status) {
-            languagesSection.setUpdateProgress(current, total, status)
-        }
-    }
-
-    UpdatePreferencesModel {
-        id: updateModel
-    }
-
-    UsageInfoPreferencesModel {
-        id: usageInfoModel
     }
 
     Column {
@@ -65,10 +54,6 @@ PreferencesPage {
 
             onLanguageSelected: function (languageCode) {
                 preferencesModel.currentLanguageCode = languageCode
-            }
-
-            onCheckForUpdateRequested: {
-                preferencesModel.checkUpdateForCurrentLanguage()
             }
 
             onFocusChanged: {
@@ -98,125 +83,5 @@ PreferencesPage {
             }
         }
 
-        SeparatorLine {
-            visible: automaticUpdateSection.visible
-        }
-
-        AutomaticUpdateSection {
-            id: automaticUpdateSection
-
-            visible: updateModel.isAppUpdatable()
-
-            isAppUpdatable: updateModel.isAppUpdatable()
-            needCheckForNewAppVersion: updateModel.needCheckForNewAppVersion
-            privacyPolicyUrl: updateModel.privacyPolicyUrl()
-
-            navigation.section: root.navigationSection
-            navigation.order: root.navigationOrderStart + 3
-
-            onNeedCheckForNewAppVersionChangeRequested: function (check) {
-                updateModel.needCheckForNewAppVersion = check
-            }
-
-            onFocusChanged: {
-                if (activeFocus) {
-                    root.ensureContentVisibleRequested(Qt.rect(x, y, width, height))
-                }
-            }
-        }
-
-        SeparatorLine {
-            visible: crashReportsSection.visible
-        }
-
-        CrashReportsSection {
-            id: crashReportsSection
-
-            visible: usageInfoModel.isCrashReportingAvailable()
-
-            sendCrashReports: usageInfoModel.sendCrashReports
-            privacyPolicyUrl: updateModel.privacyPolicyUrl()
-
-            navigation.section: root.navigationSection
-            navigation.order: root.navigationOrderStart + 4
-
-            onSendCrashReportsChangeRequested: function (send) {
-                usageInfoModel.sendCrashReports = send
-            }
-
-            onFocusChanged: {
-                if (activeFocus) {
-                    root.ensureContentVisibleRequested(Qt.rect(x, y, width, height))
-                }
-            }
-        }
-
-        SeparatorLine {
-            visible: usageInfoSection.visible
-        }
-
-        UsageInfoSection {
-            id: usageInfoSection
-
-            visible: usageInfoModel.isUsageInfoAvailable()
-
-            sendAnonymousUsageInfo: usageInfoModel.sendAnonymousUsageInfo
-            privacyPolicyUrl: updateModel.privacyPolicyUrl()
-
-            navigation.section: root.navigationSection
-            navigation.order: root.navigationOrderStart + 5
-
-            onSendAnonymousUsageInfoChangeRequested: function (send) {
-                usageInfoModel.sendAnonymousUsageInfo = send
-            }
-
-            onFocusChanged: {
-                if (activeFocus) {
-                    root.ensureContentVisibleRequested(Qt.rect(x, y, width, height))
-                }
-            }
-        }
-
-        SeparatorLine {}
-
-        TemporaryFilesSection {
-            id: temporaryFilesSection
-
-            navigation.section: root.navigationSection
-            navigation.order: root.navigationOrderStart + 6
-
-            temporaryPath: preferencesModel.temporaryDir
-
-            onTemporaryFilesLocationChanged: function (path) {
-                preferencesModel.setTemporaryDir(path)
-            }
-
-            onFocusChanged: {
-                if (activeFocus) {
-                    root.ensureContentVisibleRequested(Qt.rect(x, y, width, height))
-                }
-            }
-        }
-
-        FreeSpaceSection {
-            id: freeSpaceSection
-
-            availableSpace: preferencesModel.availableSpace
-        }
-
-        SeparatorLine {}
-
-        FFmpegLibrarySection {
-            id: ffmpegLibrarySection
-
-            navigation.section: root.navigationSection
-            navigation.order: root.navigationOrderStart + 7
-
-            onFocusChanged: {
-                if (activeFocus) {
-                    root.ensureContentVisibleRequested(Qt.rect(x, y, width, height))
-                }
-            }
-        }
     }
 }

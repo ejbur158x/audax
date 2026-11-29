@@ -244,20 +244,6 @@
 		</dict>
 	</array>
 
-    <key>CFBundleURLTypes</key>
-    <array>
-        <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Editor</string>
-            <key>CFBundleURLName</key>
-            <string>org.audacityteam.audacity.audacityurl</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <string>audacity</string>
-            </array>
-        </dict>
-    </array>
-
     <key>ATSApplicationFontsPath</key>
     <string>fonts</string>
 
@@ -265,8 +251,6 @@
 	<string>${MACOSX_BUNDLE_EXECUTABLE_NAME}</string>
 	<key>CFBundleIconFile</key>
 	<string>${MACOSX_BUNDLE_ICON_FILE}</string>
-	<key>CFBundleIconName</key>
-	<string>${MACOSX_BUNDLE_ICON_NAME}</string>
 	<key>CFBundleIdentifier</key>
 	<string>${MACOSX_BUNDLE_GUI_IDENTIFIER}</string>
 	<key>CFBundleInfoDictionaryVersion</key>
@@ -292,7 +276,7 @@
 	<key>NSHumanReadableCopyright</key>
 	<string>${MACOSX_BUNDLE_COPYRIGHT}</string>        
         <key>NSMicrophoneUsageDescription</key>
-        <string>Audacity requires access to the microphone only if you intend to record from it.</string>
+        <string>AUDAX requires access to the microphone only if you intend to record from it.</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.music</string>
 	<key>ATSApplicationFontsPath</key>

@@ -26,8 +26,6 @@
 #include <QWidget>
 #include "modularity/ioc.h"
 
-class QSvgRenderer;
-
 namespace au::appshell {
 class SplashScreen : public QWidget, public muse::Contextable
 {

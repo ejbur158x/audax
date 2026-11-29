@@ -757,15 +757,6 @@ const UiActionList ProjectUiActions::m_actions = {
              TranslatableString("action_description", "Save to cloud…"),
              IconCode::Code::CLOUD_FILE
              ),
-    UiAction("file-share-audio",
-             au::context::UiCtxProjectOpened,
-             au::context::CTX_PROJECT_FOCUSED,
-             //: Action title: shown as a menu item or a button label; keep it short
-             TranslatableString("action", "Share audio"),
-             //: Action description: shown as a tooltip; can be a full sentence
-             TranslatableString("action_description", "Share audio"),
-             IconCode::Code::SHARE_AUDIO
-             ),
     UiAction(UPDATE_AUDIO_PREVIEW_ACTION_CODE,
              au::context::UiCtxAny,
              au::context::CTX_ANY,

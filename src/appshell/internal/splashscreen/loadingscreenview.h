@@ -23,27 +23,18 @@
 #ifndef AU_APPSHELL_LOADINGSCREENVIEW_H
 #define AU_APPSHELL_LOADINGSCREENVIEW_H
 
+#include <QPixmap>
 #include <QWidget>
 
 #include "modularity/ioc.h"
-#include "ui/iuiconfiguration.h"
 #include "global/iapplication.h"
-
-//! TODO AU4
-//#include "languages/ilanguagesservice.h"
-
-class QSvgRenderer;
 
 namespace au::appshell {
 class LoadingScreenView : public QWidget, public muse::Contextable
 {
     Q_OBJECT
 
-    muse::GlobalInject<muse::ui::IUiConfiguration> uiConfiguration;
-
     muse::GlobalInject<muse::IApplication> application;
-//! TODO AU4
-//    INJECT(languages::ILanguagesService, languagesService)
 
 public:
     explicit LoadingScreenView(const muse::modularity::ContextPtr& ctx, QWidget* parent = nullptr);
@@ -52,8 +43,7 @@ private:
     bool event(QEvent* event) override;
     void draw(QPainter* painter);
 
-    QString m_message;
-    QSvgRenderer* m_backgroundRenderer = nullptr;
+    QPixmap m_background;
 };
 }
 

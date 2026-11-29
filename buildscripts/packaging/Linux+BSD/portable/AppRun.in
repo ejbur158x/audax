@@ -32,10 +32,10 @@ export LD_LIBRARY_PATH="${APPDIR}/lib:${APPDIR}/lib/audacity:${LD_LIBRARY_PATH}$
 
 # Launch Audacity or an accompanying script
 case "$1" in
-  -h|--help|install|update|upgrade|uninstall|remove|man|manual|manpage|check-depends|check-dependencies )
+  -h|--help|install|uninstall|remove|man|manual|manpage|check-depends|check-dependencies )
     "${APPDIR}/bin/portable-utils" "$@"
     ;;
   * )
-    "${APPDIR}/bin/audacity@MUSE_APP_INSTALL_SUFFIX@" "$@"
+    "${APPDIR}/bin/audax@MUSE_APP_INSTALL_SUFFIX@" "$@"
     ;;
 esac
