@@ -41,6 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
+      windows: ${{ steps.plan.outputs.windows }}
     steps:
       - id: plan
         env:
@@ -72,9 +73,40 @@ jobs:
             windows) include="$windows" ;;
           esac
           echo "matrix={\"include\":[$include]}" | tee -a "$GITHUB_OUTPUT"
+          case "$include" in *'"windows"'*) echo windows=true ;; *) echo windows=false ;; esac | tee -a "$GITHUB_OUTPUT"
+
+  # FFmpeg for Windows is cross-compiled with mingw-w64, which is far simpler
+  # on Linux than inside the MSVC environment. macOS builds its own copy.
+  ffmpeg_windows:
+    needs: plan
+    if: needs.plan.outputs.windows == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: build.ffmpeg/windows-x64
+          key: audax-ffmpeg-windows-x64-${{ hashFiles('buildscripts/packaging/ffmpeg/build-ffmpeg.sh') }}
+      - name: Cross-compile FFmpeg
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends mingw-w64 nasm
+          bash buildscripts/packaging/ffmpeg/build-ffmpeg.sh windows-x64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ffmpeg-windows-x64
+          path: build.ffmpeg/windows-x64
+          if-no-files-found: error
+          retention-days: 1
 
   desktop:
-    needs: plan
+    needs: [plan, ffmpeg_windows]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.ffmpeg_windows.result != 'failure' }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -107,7 +139,7 @@ jobs:
           ./build.artifacts/AUDAX-linux-x64.AppImage --appimage-extract-and-run --plugin-registration-self-test
       - name: Install macOS build tools
         if: matrix.platform == 'macos'
-        run: brew install ninja ccache
+        run: brew install ninja ccache nasm
       - name: Restore compiler cache
         if: matrix.platform == 'macos'
         id: ccache
@@ -116,6 +148,12 @@ jobs:
           path: .ccache
           key: audax-ccache-${{ matrix.runner }}-${{ matrix.mac_arch }}-${{ github.run_id }}
           restore-keys: audax-ccache-${{ matrix.runner }}-${{ matrix.mac_arch }}-
+      - name: Restore FFmpeg build
+        if: matrix.platform == 'macos'
+        uses: actions/cache@v5
+        with:
+          path: build.ffmpeg/macos-${{ matrix.mac_arch }}
+          key: audax-ffmpeg-${{ matrix.runner }}-${{ matrix.mac_arch }}-${{ hashFiles('buildscripts/packaging/ffmpeg/build-ffmpeg.sh') }}
       - name: Build, verify and package macOS
         if: matrix.platform == 'macos'
         env:
@@ -127,6 +165,11 @@ jobs:
         with:
           path: .ccache
           key: ${{ steps.ccache.outputs.cache-primary-key }}
+      - uses: actions/download-artifact@v6
+        if: matrix.platform == 'windows'
+        with:
+          name: ffmpeg-windows-x64
+          path: build.ffmpeg/windows-x64
       - uses: ilammy/msvc-dev-cmd@v1
         if: matrix.platform == 'windows'
         with:
@@ -134,6 +177,8 @@ jobs:
       - name: Build, smoke-test and package Windows
         if: matrix.platform == 'windows'
         shell: pwsh
+        env:
+          AUDAX_REQUIRE_FFMPEG: '1'
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) {
@@ -162,6 +207,7 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           path: dist
+          pattern: AUDAX-*
           merge-multiple: true
       - name: Publish pre-release
         env:
@@ -171,6 +217,8 @@ jobs:
           ls -l dist
           cat > notes.md <<'EOF'
           Unsigned AUDAX test build. Packages that failed to build are missing from this release.
+
+          FFmpeg 7.1.5 (LGPL build, source: https://github.com/FFmpeg/FFmpeg/tree/n7.1.5) is bundled, so MP4, M4A, MOV, WebM, WMA and similar files import without installing anything else.
 
           **macOS:** open the DMG and drag AUDAX to Applications. The app is ad-hoc signed, not notarized, so macOS blocks the first launch. Run this once in Terminal:
 

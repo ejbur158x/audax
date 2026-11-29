@@ -47,6 +47,28 @@ cmake --build "build.release-$arch" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-$(
 cmake --install "build.release-$arch" --strip
 
 app="$stage/AUDAX.app"
+
+# Bundle FFmpeg so MP4, M4A, MOV, WebM and similar formats import without a
+# separate install. Set AUDAX_FFMPEG=0 to skip it.
+if [[ "${AUDAX_FFMPEG:-1}" != 0 ]]; then
+    ffmpeg_script="$repo_root/buildscripts/packaging/ffmpeg/build-ffmpeg.sh"
+    ffmpeg_tag="$(sed -n 's/^FFMPEG_TAG=//p' "$ffmpeg_script")"
+    ffmpeg_dir="${AUDAX_FFMPEG_DIR:-$repo_root/build.ffmpeg/macos-$arch}"
+    if ! grep -qs "^FFmpeg $ffmpeg_tag " "$ffmpeg_dir/FFmpeg-VERSION.txt"; then
+        bash "$ffmpeg_script" "macos-$arch" "$ffmpeg_dir"
+    fi
+    for lib in "$ffmpeg_dir"/lib/*.dylib; do
+        unexpected="$(otool -L "$lib" | tail -n +2 | awk '{print $1}' \
+            | grep -Ev '^(@loader_path/|/usr/lib/|/System/Library/)' || true)"
+        if [[ -n "$unexpected" ]]; then
+            printf 'FFmpeg library %s depends on %s\n' "$lib" "$unexpected" >&2
+            exit 1
+        fi
+    done
+    cp "$ffmpeg_dir"/lib/*.dylib "$app/Contents/Frameworks/"
+    cp "$ffmpeg_dir/FFmpeg-LICENSE.txt" "$ffmpeg_dir/FFmpeg-VERSION.txt" "$app/Contents/Resources/"
+fi
+
 lipo "$app/Contents/MacOS/AUDAX" -verify_arch "${verify_archs[@]}"
 while IFS= read -r -d '' binary; do
     if [[ "$(file -b "$binary")" == *Mach-O* ]]; then
@@ -59,6 +81,14 @@ done < <(find "$app/Contents/Frameworks" "$app/Contents/PlugIns" -type f -print0
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict "$app"
 "$app/Contents/MacOS/AUDAX" --plugin-registration-self-test
+if [[ "${AUDAX_FFMPEG:-1}" != 0 ]] && command -v python3 >/dev/null 2>&1; then
+    # Load the bundled libavformat (and through it libavcodec, libavutil and
+    # libswresample) from inside the signed bundle.
+    python3 -c 'import ctypes, glob, sys
+lib = ctypes.CDLL(glob.glob(sys.argv[1] + "/libavformat.*.dylib")[0])
+v = lib.avformat_version()
+print("Bundled libavformat %d.%d.%d loads" % (v >> 16, (v >> 8) & 255, v & 255))' "$app/Contents/Frameworks"
+fi
 
 dmg_contents="$(mktemp -d)"
 trap 'rm -rf -- "$dmg_contents"' EXIT

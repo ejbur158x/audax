@@ -55,7 +55,7 @@ Check out `release-4.0.2` and run `git submodule update --init --recursive`. Ins
 
 The scripts exercise the same packaging paths used by Actions and write the DMG or EXE to `build.artifacts/` on that machine. The macOS build checks the executable and every bundled Mach-O library for the requested architecture slices and writes `AUDAX-<version>-macos-<arch>.dmg`. Both builds run the plugin registration smoke test before packaging.
 
-FFmpeg import and export support is compiled in. The packaging workflow does not ship FFmpeg shared libraries yet. AUDAX can use compatible installed `libavformat`, `libavcodec` and `libavutil` libraries detected by its upstream loader. A standalone FFmpeg executable is insufficient. WAV, AIFF, FLAC, MP3 and other formats handled by bundled codecs do not require FFmpeg.
+The macOS and Windows packages bundle FFmpeg 7.1.5 shared libraries (an LGPL-only build with no external codecs), so MP4, M4A, MOV, WebM, WMA and similar files import without a separate install. [`build-ffmpeg.sh`](buildscripts/packaging/ffmpeg/build-ffmpeg.sh) pins the FFmpeg release and records its configuration. The macOS packager builds FFmpeg automatically. On Windows, cross-compile the DLLs on Linux with `bash buildscripts/packaging/ffmpeg/build-ffmpeg.sh windows-x64` and copy `build.ffmpeg/windows-x64` to the same path on the Windows machine before packaging. Without them the installer is built without FFmpeg. A system FFmpeg (for example Homebrew's) is still used when no bundled copy is present.
 
 ## License and attribution
 

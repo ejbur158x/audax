@@ -28,6 +28,9 @@
 
 #include "au3-preferences/Prefs.h"
 #include "au3-files/FileNames.h"
+#include "au3-files/PlatformCompatibility.h"
+
+#include <wx/filename.h>
 
 #include "impl/avutil/AVUtilFunctionsLoader.h"
 #include "impl/avcodec/AVCodecFunctionsLoader.h"
@@ -342,6 +345,15 @@ std::vector<wxString> FFmpegFunctions::GetSearchPaths(bool fromUserPathOnly)
     }
 
 #elif defined(__WXMAC__)
+    // AUDAX: FFmpeg bundled in AUDAX.app/Contents/Frameworks takes precedence
+    // over system-wide installs.
+    {
+        wxFileName bundled(wxString::FromUTF8(PlatformCompatibility::GetExecutablePath().c_str()));
+        bundled.AppendDir(wxT(".."));
+        bundled.AppendDir(wxT("Frameworks"));
+        bundled.Normalize(wxPATH_NORM_DOTS | wxPATH_NORM_ABSOLUTE);
+        paths.emplace_back(bundled.GetPath());
+    }
     paths.emplace_back(wxT("/Library/Application Support/audacity/libs"));
     paths.emplace_back(wxT("/usr/local/lib/audacity"));
     // x86_64 Homebrew

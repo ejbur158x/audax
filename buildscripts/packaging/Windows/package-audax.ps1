@@ -39,6 +39,26 @@ try {
     Invoke-Checked 'cmake' @('--build', 'build.release', '--parallel', $jobs)
     Invoke-Checked 'cmake' @('--install', 'build.release')
 
+    # Bundle FFmpeg next to AUDAX.exe, where Windows looks first, so MP4, M4A,
+    # WebM and similar formats import without a separate install. Build the
+    # DLLs on Linux with buildscripts/packaging/ffmpeg/build-ffmpeg.sh windows-x64.
+    $ffmpeg = if ($env:AUDAX_FFMPEG_DIR) { $env:AUDAX_FFMPEG_DIR } else { Join-Path $repoRoot 'build.ffmpeg\windows-x64' }
+    $ffmpegLibs = Join-Path $ffmpeg 'lib'
+    if (Test-Path -LiteralPath (Join-Path $ffmpegLibs 'avformat-*.dll')) {
+        Copy-Item -Path (Join-Path $ffmpegLibs '*.dll') -Destination (Join-Path $stage 'bin')
+        Copy-Item -LiteralPath (Join-Path $ffmpeg 'FFmpeg-LICENSE.txt'), (Join-Path $ffmpeg 'FFmpeg-VERSION.txt') -Destination (Join-Path $stage 'bin')
+        if ('System.Runtime.InteropServices.NativeLibrary' -as [type]) {
+            $avformat = Get-ChildItem -Path (Join-Path $stage 'bin\avformat-*.dll') | Select-Object -First 1
+            $handle = [System.Runtime.InteropServices.NativeLibrary]::Load($avformat.FullName)
+            [void][System.Runtime.InteropServices.NativeLibrary]::GetExport($handle, 'avformat_version')
+            Write-Output "Bundled $($avformat.Name) loads"
+        }
+    } elseif ($env:AUDAX_REQUIRE_FFMPEG -eq '1') {
+        throw "FFmpeg DLLs not found in $ffmpegLibs"
+    } else {
+        Write-Warning "FFmpeg DLLs not found in $ffmpegLibs; the installer will not bundle FFmpeg."
+    }
+
     $exe = Join-Path $stage 'bin\AUDAX.exe'
     $test = Start-Process -FilePath $exe -ArgumentList '--plugin-registration-self-test' -PassThru -Wait
     if ($test.ExitCode -ne 0) {
