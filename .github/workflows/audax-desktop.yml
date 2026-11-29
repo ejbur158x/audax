@@ -1,9 +1,10 @@
 name: AUDAX desktop packages
 
-# Pushing a tag such as v4.0.2-audax.1 builds the macOS (arm64) and Windows
-# packages and publishes them as a GitHub pre-release. Pushes to release-4.0.2 that touch
-# this workflow or the macOS packager build only the Apple Silicon DMG, so
-# macOS runner minutes are not spent on every commit.
+# Pushing a tag such as v4.0.2-audax.1, or running the workflow manually with
+# release_tag set, builds the macOS (arm64) and Windows packages and publishes
+# them as a GitHub pre-release under that tag. Pushes to release-4.0.2 that
+# touch this workflow or the macOS packager build only the Apple Silicon DMG,
+# so macOS runner minutes are not spent on every commit.
 on:
   workflow_dispatch:
     inputs:
@@ -17,6 +18,10 @@ on:
         type: choice
         options: [arm64, universal, x86_64]
         default: arm64
+      release_tag:
+        description: Publish a pre-release under this tag (builds macOS and Windows; leave empty for no release)
+        type: string
+        default: ''
   push:
     branches: [release-4.0.2]
     tags: ['v*']
@@ -28,7 +33,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: audax-desktop-${{ github.ref }}-${{ inputs.platform || 'push' }}
+  group: audax-desktop-${{ github.ref }}-${{ inputs.release_tag || inputs.platform || 'push' }}
   cancel-in-progress: true
 
 jobs:
@@ -43,13 +48,16 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
           PLATFORM: ${{ inputs.platform }}
           MAC_ARCH: ${{ inputs.mac_arch || 'arm64' }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           mac_runner=macos-26
           [ "$MAC_ARCH" = x86_64 ] && mac_runner=macos-15-intel
           macos="{\"platform\":\"macos\",\"runner\":\"$mac_runner\",\"qt_arch\":\"clang_64\",\"mac_arch\":\"$MAC_ARCH\",\"timeout\":240}"
           linux='{"platform":"linux","runner":"ubuntu-22.04","qt_arch":"linux_gcc_64","mac_arch":"","timeout":180}'
           windows='{"platform":"windows","runner":"windows-2022","qt_arch":"win64_msvc2022_64","mac_arch":"","timeout":180}'
-          if [ "$EVENT" = workflow_dispatch ]; then
+          if [ -n "$RELEASE_TAG" ]; then
+            selected=release
+          elif [ "$EVENT" = workflow_dispatch ]; then
             selected="$PLATFORM"
           elif [ "$REF_TYPE" = tag ]; then
             selected=release
@@ -146,7 +154,7 @@ jobs:
 
   release:
     needs: desktop
-    if: github.ref_type == 'tag' && !cancelled() && needs.desktop.result != 'skipped'
+    if: (github.ref_type == 'tag' || inputs.release_tag != '') && !cancelled() && needs.desktop.result != 'skipped'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -158,7 +166,7 @@ jobs:
       - name: Publish pre-release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
         run: |
           ls -l dist
           cat > notes.md <<'EOF'
@@ -171,4 +179,4 @@ jobs:
           or open it, then choose **System Settings → Privacy & Security → Open Anyway**.
           EOF
           gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" \
-            --title "AUDAX $TAG" --notes-file notes.md --prerelease --verify-tag
+            --title "AUDAX $TAG" --notes-file notes.md --prerelease --target "$GITHUB_SHA"
