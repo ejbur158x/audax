@@ -44,7 +44,7 @@ try {
     # DLLs on Linux with buildscripts/packaging/ffmpeg/build-ffmpeg.sh windows-x64.
     $ffmpeg = if ($env:AUDAX_FFMPEG_DIR) { $env:AUDAX_FFMPEG_DIR } else { Join-Path $repoRoot 'build.ffmpeg\windows-x64' }
     $ffmpegLibs = Join-Path $ffmpeg 'lib'
-    if (Test-Path -LiteralPath (Join-Path $ffmpegLibs 'avformat-*.dll')) {
+    if (Test-Path -Path (Join-Path $ffmpegLibs 'avformat-*.dll')) {
         Copy-Item -Path (Join-Path $ffmpegLibs '*.dll') -Destination (Join-Path $stage 'bin')
         Copy-Item -LiteralPath (Join-Path $ffmpeg 'FFmpeg-LICENSE.txt'), (Join-Path $ffmpeg 'FFmpeg-VERSION.txt') -Destination (Join-Path $stage 'bin')
         if ('System.Runtime.InteropServices.NativeLibrary' -as [type]) {
