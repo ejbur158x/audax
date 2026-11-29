@@ -42,7 +42,18 @@ The development branch is based on the official Audacity 4.0.2 tag at
 
 The [desktop packaging workflow](.github/workflows/audax-desktop.yml) builds a Linux x64 AppImage, an unsigned Windows x64 EXE installer and an ad-hoc-signed universal macOS DMG. The workflow supports platform selection once it is available for manual dispatch. Inspect the workflow artifacts and smoke-test logs before treating a build as releasable. The plugin-registration self-test does not cover recording, editing, project compatibility or export.
 
-The [first hosted build](https://github.com/ejbur158x/audax/actions/runs/46215784295) was blocked by GitHub's account billing or spending limit before any runner started. To build without GitHub-hosted runners, use the matching platform's commands in the desktop workflow on a native machine. Keep the pinned submodules, use Qt 6.10.1 and set `CMAKE_PREFIX_PATH` to the installed Qt kit if CMake needs it. The package steps write to `build.artifacts/`.
+The [first hosted build](https://github.com/ejbur158x/audax/actions/runs/46215784295) was blocked by GitHub's account billing or spending limit before any runner started.
+
+### Package on a native machine
+
+Check out `audax-development` and run `git submodule update --init --recursive`. Install CMake 3.25 or newer, Ninja and the Qt 6.10.1 components listed in the workflow. Set `CMAKE_PREFIX_PATH` to the Qt kit if CMake does not discover it.
+
+| Platform | Host setup | Command from the repository root |
+| --- | --- | --- |
+| macOS | Xcode with the command-line tools selected and the Qt `clang_64` kit | `bash buildscripts/packaging/MacOS/package-audax.sh` |
+| Windows | Visual Studio 2022 C++ tools, the Qt MSVC x64 kit and Inno Setup 6.3 or newer | From an x64 Native Tools prompt, run `powershell -File buildscripts/packaging/Windows/package-audax.ps1` |
+
+The scripts exercise the same packaging paths used by Actions and write the DMG or EXE to `build.artifacts/` on that machine. The macOS build checks the executable and bundled Mach-O dependencies for both architecture slices. Both builds run the plugin registration smoke test before packaging.
 
 FFmpeg import and export support is compiled in. The packaging workflow does not ship FFmpeg shared libraries yet. AUDAX can use compatible installed `libavformat`, `libavcodec` and `libavutil` libraries detected by its upstream loader. A standalone FFmpeg executable is insufficient. WAV, AIFF, FLAC, MP3 and other formats handled by bundled codecs do not require FFmpeg.
 
