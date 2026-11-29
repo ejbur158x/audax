@@ -1,7 +1,7 @@
 name: AUDAX desktop packages
 
-# Pushing a tag such as v4.0.2-audax.1 builds the selected packages and
-# publishes them as a GitHub pre-release. Pushes to release-4.0.2 that touch
+# Pushing a tag such as v4.0.2-audax.1 builds the macOS (arm64) and Windows
+# packages and publishes them as a GitHub pre-release. Pushes to release-4.0.2 that touch
 # this workflow or the macOS packager build only the Apple Silicon DMG, so
 # macOS runner minutes are not spent on every commit.
 on:
@@ -52,12 +52,13 @@ jobs:
           if [ "$EVENT" = workflow_dispatch ]; then
             selected="$PLATFORM"
           elif [ "$REF_TYPE" = tag ]; then
-            selected=all
+            selected=release
           else
             selected=macos
           fi
           case "$selected" in
             all) include="$macos,$windows,$linux" ;;
+            release) include="$macos,$windows" ;;
             macos) include="$macos" ;;
             linux) include="$linux" ;;
             windows) include="$windows" ;;
