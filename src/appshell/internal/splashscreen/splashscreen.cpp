@@ -49,8 +49,10 @@ SplashScreen::SplashScreen(const muse::modularity::ContextPtr& ctx, SplashScreen
     switch (type) {
     case SplashScreen::Default:
         // The opener floats above everything, including the main window once
-        // it appears, and lets clicks through to whatever is underneath
-        setWindowFlags(windowFlags() | Qt::WindowStaysOnTopHint | Qt::WindowTransparentForInput);
+        // it appears, and lets clicks through to whatever is underneath.
+        // No system shadow: macOS would trace one around the soft halo's edge.
+        setWindowFlags(windowFlags() | Qt::WindowStaysOnTopHint | Qt::WindowTransparentForInput
+                       | Qt::NoDropShadowWindowHint);
         setAttribute(Qt::WA_ShowWithoutActivating);
         setAttribute(Qt::WA_TransparentForMouseEvents);
         m_view = new LoadingScreenView(iocContext(), this);

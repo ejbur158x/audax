@@ -1,16 +1,16 @@
 {
   "fill" : {
-    "automatic-gradient" : "srgb:0.05098,0.00392,0.29020,1.00000"
+    "automatic-gradient" : "srgb:0.14118,0.14118,0.14902,1.00000"
   },
   "groups" : [
     {
       "layers" : [
         {
           "fill" : {
-            "solid" : "srgb:0.92157,0.28235,0.34902,1.00000"
+            "solid" : "srgb:1.00000,1.00000,1.00000,1.00000"
           },
-          "image-name" : "Audacity.svg",
-          "name" : "Audacity",
+          "image-name" : "Audax.svg",
+          "name" : "Audax",
           "position" : {
             "scale" : 10.8,
             "translation-in-points" : [

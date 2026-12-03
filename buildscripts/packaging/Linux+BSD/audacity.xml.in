@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>@Variables_substituted_by_CMAKE_on_installation@
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
 
-    <!-- Audacity documents -->
+    <!-- AUDAX projects -->
+
+    <mime-type type="application/x-audax">
+        <comment>AUDAX Project</comment>
+        <glob pattern="*.audax"/>
+        <icon name="application-x-audax@MUSE_APP_INSTALL_SUFFIX@"/>
+    </mime-type>
+
+    <!-- Audacity projects, which AUDAX also opens -->
 
     <mime-type type="application/x-audacity">
-        <comment>Audacity File</comment>
+        <comment>Audacity Project</comment>
         <glob pattern="*.aup4"/>
+        <glob pattern="*.aup3"/>
         <icon name="application-x-audacity@MUSE_APP_INSTALL_SUFFIX@"/>
     </mime-type>
 

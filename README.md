@@ -40,6 +40,8 @@ Investigate an installable PWA for desktop and mobile, using WebAssembly and Web
 The development branch is based on the official Audacity 4.0.2 tag at
 7472497768314bcd4c641ef6dc91e366d92b2fcc. The desktop shell uses Qt/QML and retains the upstream audio engine and project formats.
 
+Projects save as `.audax` files. An `.audax` file is the same single SQLite database as an Audacity 4 `.aup4`, so renaming one to the other opens it in either app. AUDAX still opens `.aup3` and `.aup4` projects, and Save As turns them into `.audax`. While a project is open, SQLite keeps `-wal` and `-shm` scratch files beside it for crash-safe autosave; they are merged back and removed when the project closes.
+
 The [desktop packaging workflow](.github/workflows/audax-desktop.yml) builds an Apple Silicon (arm64) macOS DMG by default, plus an unsigned Windows x64 EXE installer and a Linux x64 AppImage on request. macOS builds are ad-hoc signed, not notarized. Pushing a `v*` tag, or running the workflow manually with `release_tag` set, builds the macOS arm64 DMG, Windows installer and Linux AppImage and publishes them as a GitHub pre-release under that tag. A manual run can also build a universal or Intel macOS DMG. The plugin-registration self-test does not cover recording, editing, project compatibility or export.
 
 The repository is public, so the workflow's standard GitHub-hosted runners (`ubuntu-*`, `windows-2022`, `macos-26`, `macos-15-intel`) do not use the account's included Actions minutes. Making the repository private, or switching to larger runners, would make every run billable, with macOS minutes at ten times the Linux rate.

@@ -134,10 +134,10 @@ RetVal<muse::io::path_t> OpenSaveProjectScenario::askLocalPath(IAudacityProjectP
         filenameAddition = " - " + muse::trc("project/save", "selection");
     }
 
-    muse::io::path_t defaultPath = configuration()->defaultSavingFilePath(project, filenameAddition);
+    muse::io::path_t defaultPath = configuration()->defaultSavingFilePath(project, filenameAddition, au::project::AUDAX);
 
     std::vector<std::string> filter {
-        muse::trc("project", "Audacity 4 files") + " (*.aup4)"
+        muse::trc("project", "AUDAX projects") + " (*.audax)"
     };
 
     muse::io::path_t selectedPath = interactive()->selectSavingFileSync(dialogTitle, defaultPath, filter);
@@ -146,7 +146,7 @@ RetVal<muse::io::path_t> OpenSaveProjectScenario::askLocalPath(IAudacityProjectP
         return make_ret(Ret::Code::Cancel);
     }
 
-    // force save to aup4 format
+    // Always save as .audax; an .aup4 or .aup3 opened in AUDAX becomes one on Save As
     std::string suffix = muse::io::suffix(selectedPath);
     std::string correctedPath = selectedPath.toStdString();
     if (!suffix.empty()) {
@@ -157,7 +157,7 @@ RetVal<muse::io::path_t> OpenSaveProjectScenario::askLocalPath(IAudacityProjectP
     if (!correctedPath.empty() && correctedPath.back() != '.') {
         correctedPath += ".";
     }
-    correctedPath += "aup4";
+    correctedPath += au::project::AUDAX;
 
     const bool suffixCorrected = correctedPath != selectedPath.toStdString();
     selectedPath = correctedPath;
@@ -461,7 +461,7 @@ muse::RetVal<muse::io::path_t> OpenSaveProjectScenario::resolveLegacyProjectForm
     auto ret = interactive()->warningSync(muse::trc("project/open", "Audacity 3 project"),
                                           muse::trc(
                                               "project/open",
-                                              "You have opened an Audacity 3 project. It must be converted before you can use it in Audacity 4."),
+                                              "You have opened an Audacity 3 project. It must be converted before you can use it in AUDAX."),
     {
         muse::IInteractive::ButtonData(
             muse::IInteractive::Button::Cancel, muse::trc("project/open", "Cancel"),
@@ -476,18 +476,13 @@ muse::RetVal<muse::io::path_t> OpenSaveProjectScenario::resolveLegacyProjectForm
         return muse::make_ret(Ret::Code::Cancel);
     }
 
-    std::string s = path.toStdString();
-    auto pos = s.rfind(au::project::AUP3);
-    if (pos != std::string::npos) {
-        s.replace(pos, 4, au::project::AUP4);
-    }
-
-    muse::io::path_t newFilename = s;
+    // The converted copy is saved next to the original as .audax
+    const std::string base = (muse::io::dirpath(path) + "/" + muse::io::filename(path, false)).toStdString();
+    muse::io::path_t newFilename = base + "." + au::project::AUDAX;
 
     int counter = 1;
     while (fileSystem()->exists(newFilename)) {
-        std::string base = s.substr(0, s.size() - 5);
-        std::string numbered = base + "-" + std::to_string(counter) + "." + au::project::AUP4;
+        std::string numbered = base + "-" + std::to_string(counter) + "." + au::project::AUDAX;
         newFilename = numbered;
         ++counter;
     }

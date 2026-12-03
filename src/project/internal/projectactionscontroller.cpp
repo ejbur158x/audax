@@ -815,12 +815,13 @@ muse::io::paths_t ProjectActionsController::selectOpeningFiles()
         mediaExt += "*." + ext;
     }
 
-    const std::string projectExt = "*.aup3 *.aup4";
+    const std::string projectExt = "*.audax *.aup3 *.aup4";
     const std::string allExt = mediaExt.empty() ? projectExt : projectExt + " " + mediaExt;
 
     std::vector<std::string> filter {
-        trc("project", "All supported files") + " (*.aup4,*.mp3, ...) (" + allExt + ")",
-        trc("project", "Audacity project files") + " (*.aup3,*.aup4, ...) (" + projectExt + ")",
+        trc("project", "All supported files") + " (*.audax,*.mp3, ...) (" + allExt + ")",
+        trc("project", "Project files") + " (*.audax,*.aup3,*.aup4) (" + projectExt + ")",
+        trc("project", "AUDAX projects") + " (*.audax) (*.audax)",
         trc("project", "Audacity 3 files") + " (*.aup3, ...) (*.aup3)",
         trc("project", "Audacity 4 files") + " (*.aup4, ...) (*.aup4)",
         trc("project", "Importable audio and media files") + " (*.mp3,*.aac, ...) (" + mediaExt + ")",

@@ -297,6 +297,9 @@ using GenerateAudioTimePeriodType = GenerateAudioTimePeriod::Type;
 
 static const std::string AUP3 = "aup3";
 static const std::string AUP4 = "aup4";
+//! AUDAX's own project extension. The file is the same single SQLite
+//! database as an .aup4, so renaming either way still opens in both apps.
+static const std::string AUDAX = "audax";
 static const std::string AUP4UNSAVED = "aup4unsaved";
 
 inline bool isAudacity3File(const muse::io::path_t& filename)
@@ -317,6 +320,16 @@ inline bool isAudacity4File(const muse::io::path_t& filename)
 inline bool isAudacity4FileType(const std::string_view ext)
 {
     return ext == AUP4;
+}
+
+inline bool isAudaxFile(const muse::io::path_t& filename)
+{
+    return muse::io::suffix(filename) == AUDAX;
+}
+
+inline bool isAudaxFileType(const std::string_view ext)
+{
+    return ext == AUDAX;
 }
 
 inline bool isAudacityUnsavedFile(const muse::io::path_t& filename)
@@ -343,12 +356,12 @@ inline bool isSameProjectFile(const muse::io::path_t& lhs, const muse::io::path_
 
 inline bool isAudacityFile(const muse::io::path_t& filename)
 {
-    return isAudacity3File(filename) || isAudacity4File(filename) || isAudacityUnsavedFile(filename);
+    return isAudaxFile(filename) || isAudacity3File(filename) || isAudacity4File(filename) || isAudacityUnsavedFile(filename);
 }
 
 inline bool isAudacityFileType(const std::string_view ext)
 {
-    return isAudacity3FileType(ext) || isAudacity4FileType(ext) || isAudacityUnsavedFileType(ext);
+    return isAudaxFileType(ext) || isAudacity3FileType(ext) || isAudacity4FileType(ext) || isAudacityUnsavedFileType(ext);
 }
 }
 

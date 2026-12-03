@@ -300,7 +300,7 @@ void ThumbnailLoader::loadThumbnail()
     const muse::io::path_t source = selectSource();
 
     QPixmap thumbnail {};
-    if (source.hasSuffix("aup4")) {
+    if (source.hasSuffix("audax") || source.hasSuffix("aup4")) {
         thumbnail = renderFromProject(source);
     } else if (source.hasSuffix("json")) {
         thumbnail = renderWaveformToPixmap(source);

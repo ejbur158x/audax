@@ -22,6 +22,8 @@ Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs c
 Name: "{autoprograms}\AUDAX"; Filename: "{app}\bin\AUDAX.exe"
 
 [Registry]
+Root: HKCU; Subkey: "Software\Classes\.audax"; ValueType: string; ValueName: ""; ValueData: "AUDAX.Project"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.audax\OpenWithProgids"; ValueType: string; ValueName: "AUDAX.Project"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.aup4\OpenWithProgids"; ValueType: string; ValueName: "AUDAX.Project"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.aup3\OpenWithProgids"; ValueType: string; ValueName: "AUDAX.Project"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\AUDAX.Project"; ValueType: string; ValueName: ""; ValueData: "AUDAX Project"; Flags: uninsdeletekey

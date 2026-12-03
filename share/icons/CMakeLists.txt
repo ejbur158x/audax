@@ -28,12 +28,15 @@ elseif(OS_IS_LIN)
                 DESTINATION share/icons/hicolor/${SIZE}x${SIZE}/apps)
     endforeach()
 
-    install(FILES AupIcon/AU4_AupIcon_512x512.png 
-            RENAME application-x-audacity${MUSE_APP_INSTALL_SUFFIX}.png
-            DESTINATION share/icons/hicolor/512x512/mimetypes)
-    install(FILES AupIcon/AU4_AupIcon.svg 
-            RENAME application-x-audacity${MUSE_APP_INSTALL_SUFFIX}.svg
-            DESTINATION share/icons/hicolor/scalable/mimetypes)
+    # .audax and .aup3/.aup4 projects all show the AUDAX icon
+    foreach(MIME_ICON application-x-audax application-x-audacity)
+        install(FILES AupIcon/AU4_AupIcon_512x512.png
+                RENAME ${MIME_ICON}${MUSE_APP_INSTALL_SUFFIX}.png
+                DESTINATION share/icons/hicolor/512x512/mimetypes)
+        install(FILES AupIcon/AU4_AupIcon.svg
+                RENAME ${MIME_ICON}${MUSE_APP_INSTALL_SUFFIX}.svg
+                DESTINATION share/icons/hicolor/scalable/mimetypes)
+    endforeach()
 
     # Note: Must now run "gtk-update-icon-cache" to set the new icons.
 endif()

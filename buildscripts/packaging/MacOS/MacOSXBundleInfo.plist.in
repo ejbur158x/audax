@@ -9,12 +9,14 @@
 	<!-- UTI declarations for OS X >= 10.4	-->
 	<key>UTExportedTypeDeclarations</key>
 	<array>
-		<!-- Audacity documents -->
+		<!-- AUDAX projects: a single SQLite file, the same format as .aup4 -->
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>org.audacityteam.aup4</string>
+			<string>io.github.ejbur158x.audax.project</string>
 			<key>UTTypeDescription</key>
-			<string>Audacity File</string>
+			<string>AUDAX Project</string>
+			<key>UTTypeIconFile</key>
+			<string>AupIcon.icns</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.data</string>
@@ -24,11 +26,11 @@
 			<dict>
 				<key>public.filename-extension</key>
 				<array>
-					<string>aup4</string>
+					<string>audax</string>
 				</array>
 				<key>public.mime-type</key>
 				<array>
-					<string>application/x-audacity</string>
+					<string>application/x-audax</string>
 				</array>
 			</dict>
 		</dict>
@@ -37,25 +39,21 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Audacity File</string>
+			<string>AUDAX Project</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>io.github.ejbur158x.audax.project</string>
+			</array>
 			<key>CFBundleTypeExtensions</key>
 			<array>
-				<string>aup4</string>
+				<string>audax</string>
 			</array>
 			<key>CFBundleTypeIconFile</key>
 			<string>AupIcon.icns</string>
-			<key>CFBundleTypeMIMETypes</key>
-			<array>
-				<string>application/x-audacity</string>
-			</array>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
-			<key>LSTypeIsPackage</key>
-			<true/>
-			<key>LSIsAppleDefaultForType</key>
-			<true/>
 			<key>LSHandlerRank</key>
-   			<string>Owner</string>
+			<string>Owner</string>
 		</dict>
 		<!-- Keep in sync with the registered importers -->
 		<dict>
@@ -220,6 +218,7 @@
 			<array>
 				<string>aup</string>
 				<string>aup3</string>
+				<string>aup4</string>
 				<string>aup4unsaved</string>
 			</array>
 			<key>CFBundleTypeRole</key>
