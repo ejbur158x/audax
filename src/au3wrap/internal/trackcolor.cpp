@@ -2,6 +2,8 @@
 
 #include "trackedit/trackedittypes.h"
 
+#include <iterator>
+
 using namespace au::au3;
 using namespace au::trackedit;
 
@@ -11,7 +13,17 @@ static const AttachedTrackObjects::RegisteredFactory keyTrackColor{
 
 static constexpr auto ColorIndexAttr = "colorindex";
 
-static size_t lastColorIndex = 0;
+// AUDAX's default track colours: purple, green, orange, green, then purple
+// again, so every run of five tracks is orange inside green inside purple.
+// Indices into ProjectSceneConfiguration::clipColorInfos().
+static constexpr ClipColorIndex VIOLET = 2;
+static constexpr ClipColorIndex ORANGE = 5;
+static constexpr ClipColorIndex GREEN = 7;
+static constexpr ClipColorIndex trackColorPattern[] = { VIOLET, GREEN, ORANGE, GREEN };
+static constexpr size_t trackColorPatternLength = std::size(trackColorPattern);
+
+// Position in the pattern of the next track to be coloured
+static size_t nextPatternPosition = 0;
 
 TrackColor& TrackColor::Get(Track* track)
 {
@@ -25,16 +37,14 @@ TrackColor& TrackColor::Get(const Track* track)
 
 void TrackColor::Init(size_t index)
 {
-    lastColorIndex = index;
+    nextPatternPosition = index % trackColorPatternLength;
 }
 
 void TrackColor::CopyTo(Track& track) const
 {
     auto& color = Get(&track);
+    // Copies (undo states, duplicates) keep their colour without moving the pattern on
     color.SetColorIndex(mColorIndex);
-    if (mColorIndex > 0) {
-        lastColorIndex = static_cast<size_t>(mColorIndex - 1);
-    }
 }
 
 TrackColor::TrackColor(Track& track)
@@ -86,5 +96,6 @@ void TrackColor::SetColorIndex(ClipColorIndex colorIndex)
 
 void TrackColor::assignColor()
 {
-    mColorIndex = static_cast<ClipColorIndex>((++lastColorIndex % CLIP_COLOR_COUNT) + 1);
+    mColorIndex = trackColorPattern[nextPatternPosition];
+    nextPatternPosition = (nextPatternPosition + 1) % trackColorPatternLength;
 }

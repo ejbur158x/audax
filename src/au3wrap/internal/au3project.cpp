@@ -37,23 +37,12 @@
 
 #include <wx/filefn.h>
 
-#include <random>
-
 using namespace au::au3;
-
-namespace {
-size_t randomIndex()
-{
-    std::random_device rd;
-    std::mt19937 generator(rd());
-    std::uniform_int_distribution<size_t> distribution(0, 20);
-    return distribution(generator);
-}
-}
 
 std::shared_ptr<IAu3Project> Au3ProjectCreator::create(const muse::modularity::ContextPtr& ctx) const
 {
-    TrackColor::Init(randomIndex());
+    // A new project's first track starts the colour pattern
+    TrackColor::Init(0);
     return std::make_shared<Au3ProjectAccessor>(ctx);
 }
 
@@ -175,6 +164,9 @@ muse::Ret Au3ProjectAccessor::load(const muse::io::path_t& filePath, bool ignore
     for (auto pTrack : tracks) {
         pTrack->LinkConsistencyFix();
     }
+
+    // New tracks continue the colour pattern after the ones already in the project
+    TrackColor::Init(tracks.Size());
 
     // Update saved state BEFORE sanitizing
     // Saved state should represent what is stored on disk
