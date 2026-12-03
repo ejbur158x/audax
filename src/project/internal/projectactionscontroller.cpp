@@ -945,11 +945,8 @@ bool ProjectActionsController::saveProject(SaveMode saveMode, SaveLocationType s
 
     IAudacityProjectPtr project = currentProject();
 
-    if (saveMode == SaveMode::Save && !project->isNewlyCreated() && saveLocationType == SaveLocationType::Undefined) {
-        if (project->isCloudProject()) {
-            return saveProjectAt(SaveLocation(SaveLocationType::Cloud, CloudProjectInfo { project->displayName() }));
-        }
-
+    // AUDAX has no cloud saving, so an existing project is always saved in place
+    if (saveMode == SaveMode::Save && !project->isNewlyCreated()) {
         return saveProjectAt(SaveLocation(SaveLocationType::Local));
     }
 

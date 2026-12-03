@@ -40,9 +40,9 @@ Investigate an installable PWA for desktop and mobile, using WebAssembly and Web
 The development branch is based on the official Audacity 4.0.2 tag at
 7472497768314bcd4c641ef6dc91e366d92b2fcc. The desktop shell uses Qt/QML and retains the upstream audio engine and project formats.
 
-The [desktop packaging workflow](.github/workflows/audax-desktop.yml) builds an Apple Silicon (arm64) macOS DMG by default, plus an unsigned Windows x64 EXE installer and a Linux x64 AppImage on request. macOS builds are ad-hoc signed, not notarized. Pushing a `v*` tag, or running the workflow manually with `release_tag` set, builds the macOS arm64 DMG and Windows installer and publishes them as a GitHub pre-release under that tag. A manual run can also build a universal or Intel macOS DMG. The plugin-registration self-test does not cover recording, editing, project compatibility or export.
+The [desktop packaging workflow](.github/workflows/audax-desktop.yml) builds an Apple Silicon (arm64) macOS DMG by default, plus an unsigned Windows x64 EXE installer and a Linux x64 AppImage on request. macOS builds are ad-hoc signed, not notarized. Pushing a `v*` tag, or running the workflow manually with `release_tag` set, builds the macOS arm64 DMG, Windows installer and Linux AppImage and publishes them as a GitHub pre-release under that tag. A manual run can also build a universal or Intel macOS DMG. The plugin-registration self-test does not cover recording, editing, project compatibility or export.
 
-Hosted runs have so far been blocked by GitHub's account billing or spending limit before any runner started. macOS runners on a private repository use included minutes at ten times the Linux rate.
+The repository is public, so the workflow's standard GitHub-hosted runners (`ubuntu-*`, `windows-2022`, `macos-26`, `macos-15-intel`) do not use the account's included Actions minutes. Making the repository private, or switching to larger runners, would make every run billable, with macOS minutes at ten times the Linux rate.
 
 ### Package on a native machine
 

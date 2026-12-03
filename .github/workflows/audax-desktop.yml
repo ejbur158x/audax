@@ -1,7 +1,7 @@
 name: AUDAX desktop packages
 
 # Pushing a tag such as v4.0.2-audax.1, or running the workflow manually with
-# release_tag set, builds the macOS (arm64) and Windows packages and publishes
+# release_tag set, builds the macOS (arm64), Windows and Linux packages and publishes
 # them as a GitHub pre-release under that tag. Pushes to release-4.0.2 that
 # touch this workflow or the macOS packager build only the Apple Silicon DMG,
 # so macOS runner minutes are not spent on every commit.
@@ -19,7 +19,7 @@ on:
         options: [arm64, universal, x86_64]
         default: arm64
       release_tag:
-        description: Publish a pre-release under this tag (builds macOS and Windows; leave empty for no release)
+        description: Publish a pre-release under this tag (builds macOS, Windows and Linux; leave empty for no release)
         type: string
         default: ''
   push:
@@ -67,7 +67,7 @@ jobs:
           fi
           case "$selected" in
             all) include="$macos,$windows,$linux" ;;
-            release) include="$macos,$windows" ;;
+            release) include="$macos,$windows,$linux" ;;
             macos) include="$macos" ;;
             linux) include="$linux" ;;
             windows) include="$windows" ;;
@@ -225,6 +225,8 @@ jobs:
               xattr -dr com.apple.quarantine /Applications/AUDAX.app
 
           or open it, then choose **System Settings → Privacy & Security → Open Anyway**.
+
+          **Linux:** make the AppImage executable (`chmod +x AUDAX-linux-x64.AppImage`) and run it. FFmpeg is not bundled on Linux; AUDAX uses the system `libavformat`, `libavcodec` and `libavutil` when they are installed.
           EOF
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber

@@ -108,63 +108,17 @@ const char* PROJECT_NOT_FULLY_SYNCED_TEXT
 }
 
 RetVal<SaveLocation> OpenSaveProjectScenario::askSaveLocation(IAudacityProjectPtr project, SaveMode mode,
-                                                              SaveLocationType preselectedType) const
+                                                              SaveLocationType /*preselectedType*/) const
 {
-    SaveLocationType type = preselectedType;
-
-    const bool shouldUpdateLastUsed = configuration()->shouldAskSaveLocationType();
-
-    if (type == SaveLocationType::Undefined) {
-        RetVal<SaveLocationType> askedType = saveLocationType();
-        if (!askedType.ret) {
-            return askedType.ret;
-        }
-
-        type = askedType.val;
+    // AUDAX saves projects to this computer only. The "computer or cloud?"
+    // and Audio.com dialogs are not registered, so opening them would fail
+    // and abort every Save As and every first save of a new project.
+    RetVal<muse::io::path_t> path = askLocalPath(project, mode);
+    if (!path.ret) {
+        return path.ret;
     }
 
-    IF_ASSERT_FAILED(type != SaveLocationType::Undefined) {
-        return make_ret(Ret::Code::UnknownError);
-    }
-
-    // The user may switch between Local and Cloud as often as they want
-    for (;;) {
-        if (shouldUpdateLastUsed) {
-            configuration()->setLastUsedSaveLocationType(type);
-        }
-
-        switch (type) {
-        case SaveLocationType::Undefined:
-            return make_ret(Ret::Code::UnknownError);
-
-        case SaveLocationType::Local: {
-            RetVal<muse::io::path_t> path = askLocalPath(project, mode);
-            switch (path.ret.code()) {
-            case int(Ret::Code::Ok): {
-                return RetVal<SaveLocation>::make_ok(SaveLocation(path.val));
-            }
-            case RET_CODE_CHANGE_SAVE_LOCATION_TYPE:
-                type = SaveLocationType::Cloud;
-                continue;
-            default:
-                return path.ret;
-            }
-        }
-
-        case SaveLocationType::Cloud: {
-            RetVal<CloudProjectInfo> info = askCloudLocation(project, mode);
-            switch (info.ret.code()) {
-            case int(Ret::Code::Ok):
-                return RetVal<SaveLocation>::make_ok(SaveLocation(info.val));
-            case RET_CODE_CHANGE_SAVE_LOCATION_TYPE:
-                type = SaveLocationType::Local;
-                continue;
-            default:
-                return info.ret;
-            }
-        }
-        }
-    }
+    return RetVal<SaveLocation>::make_ok(SaveLocation(path.val));
 }
 
 RetVal<muse::io::path_t> OpenSaveProjectScenario::askLocalPath(IAudacityProjectPtr project, SaveMode saveMode) const
