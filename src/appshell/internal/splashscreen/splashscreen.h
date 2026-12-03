@@ -38,10 +38,12 @@ public:
     explicit SplashScreen(const muse::modularity::ContextPtr& ctx, SplashScreenType type, bool forNewScore = false,
                           const QString& openingFileName = QString());
 
+    //! Loading is done. The splash closes and deletes itself once its
+    //! animation has finished, so callers must not keep the pointer.
+    void finish();
+
 private:
-    bool event(QEvent* event) override;
     void repaint();
-    void draw(QPainter* painter);
     void setSize(const QSize& size);
 
     QWidget* m_view = nullptr;

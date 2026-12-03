@@ -47,23 +47,34 @@ target_sources(appshell PRIVATE
     internal/splashscreen/loadingscreenview.h
     internal/splashscreen/newinstanceloadingscreenview.cpp
     internal/splashscreen/newinstanceloadingscreenview.h
+    internal/splashscreen/startupsound.h
 )
 
 if (OS_IS_MAC)
     target_sources(appshell PRIVATE
         internal/platform/macos/macosappmenumodelhook.mm
         internal/platform/macos/macosappmenumodelhook.h
+        internal/splashscreen/startupsound.mm
     )
+
+    target_link_libraries(appshell PRIVATE "-framework AppKit")
 
     set_source_files_properties(
         internal/platform/macos/macosappmenumodelhook.mm
+        internal/splashscreen/startupsound.mm
         PROPERTIES
         SKIP_UNITY_BUILD_INCLUSION ON
         SKIP_PRECOMPILE_HEADERS ON
     )
 endif(OS_IS_MAC)
 
+# Kept out of unity builds so <windows.h> cannot leak into other sources
+target_sources(appshell PRIVATE internal/splashscreen/startupsound.cpp)
+set_source_files_properties(internal/splashscreen/startupsound.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+
 if (OS_IS_WIN)
+    target_link_libraries(appshell PRIVATE winmm)
+
     target_sources(appshell PRIVATE
         internal/platform/win/winframelesswindowcontroller.cpp
         internal/platform/win/winframelesswindowcontroller.h
@@ -80,6 +91,7 @@ qt_add_resources(appshell appshell_resources
         resources/Colorful.svg
         resources/AudaxSplash.png
         resources/audax-streak.svg
+        resources/audax-blip.wav
         resources/win_opengl_buglist.json
         resources/gpl-30.html
 )

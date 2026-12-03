@@ -25,9 +25,11 @@
 #include <QApplication>
 #include <QPainter>
 #include <QScreen>
+#include <QTimer>
 
 #include "loadingscreenview.h"
 #include "newinstanceloadingscreenview.h"
+#include "startupsound.h"
 
 using namespace au::appshell;
 
@@ -46,6 +48,11 @@ SplashScreen::SplashScreen(const muse::modularity::ContextPtr& ctx, SplashScreen
 
     switch (type) {
     case SplashScreen::Default:
+        // The opener floats above everything, including the main window once
+        // it appears, and lets clicks through to whatever is underneath
+        setWindowFlags(windowFlags() | Qt::WindowStaysOnTopHint | Qt::WindowTransparentForInput);
+        setAttribute(Qt::WA_ShowWithoutActivating);
+        setAttribute(Qt::WA_TransparentForMouseEvents);
         m_view = new LoadingScreenView(iocContext(), this);
         break;
     case SplashScreen::ForNewInstance:
@@ -58,28 +65,31 @@ SplashScreen::SplashScreen(const muse::modularity::ContextPtr& ctx, SplashScreen
     repaint();
 }
 
+// The views paint themselves as child widgets. The splash no longer paints
+// them a second time on top, which would double the opener's translucency.
 void SplashScreen::repaint()
 {
     QWidget::repaint();
     QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
 }
 
-bool SplashScreen::event(QEvent* event)
+void SplashScreen::finish()
 {
-    if (event->type() == QEvent::Paint) {
-        QPainter painter(this);
-        painter.setLayoutDirection(layoutDirection());
-        draw(&painter);
+    if (auto loadingView = qobject_cast<LoadingScreenView*>(m_view)) {
+        // The blip marks the main window being ready: it is queued behind the
+        // start page opening, while the logo is still fading over the window
+        QTimer::singleShot(200, qApp, []() { playStartupSound(); });
+
+        connect(loadingView, &LoadingScreenView::finished, this, [this]() {
+            close();
+            deleteLater();
+        });
+        loadingView->finish();
+        return;
     }
 
-    return QWidget::event(event);
-}
-
-void SplashScreen::draw(QPainter* painter)
-{
-    if (m_view) {
-        m_view->render(painter);
-    }
+    close();
+    deleteLater();
 }
 
 void SplashScreen::setSize(const QSize& size)

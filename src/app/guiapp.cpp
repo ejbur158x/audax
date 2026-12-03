@@ -100,8 +100,8 @@ void GuiApp::doStartupScenario(const muse::modularity::ContextPtr& ctxId)
 
     QMetaObject::invokeMethod(qApp, [this, startupScenario]() {
         if (m_splashScreen) {
-            m_splashScreen->close();
-            delete m_splashScreen;
+            // Lets the opener finish its animation, then it deletes itself
+            m_splashScreen->finish();
             m_splashScreen = nullptr;
         }
         startupScenario->runAfterSplashScreen();
